@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Argus">
+  <defs>
+    <radialGradient id="sky" cx="50%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#0d1424"/>
+      <stop offset=".55" stop-color="#06080d"/>
+      <stop offset="1" stop-color="#030304"/>
+    </radialGradient>
+    <linearGradient id="atm" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7fa6ff" stop-opacity="0"/>
+      <stop offset=".6" stop-color="#7fa6ff" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#9dbaff" stop-opacity=".6"/>
+    </linearGradient>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22"/></filter>
+    <filter id="haze" x="-10%" y="-50%" width="120%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#sky)"/>
+  <!-- 星點 -->
+  <g fill="#fff">
+    <circle cx="170" cy="210" r="2.4" opacity=".55"/><circle cx="820" cy="170" r="2" opacity=".45"/>
+    <circle cx="880" cy="420" r="1.8" opacity=".35"/><circle cx="130" cy="520" r="1.6" opacity=".3"/>
+    <circle cx="300" cy="120" r="1.4" opacity=".3"/><circle cx="740" cy="300" r="1.4" opacity=".28"/>
+  </g>
+  <!-- 地球邊緣：大氣光暈＋細亮線 -->
+  <circle cx="512" cy="1560" r="820" fill="url(#atm)" transform="translate(0 -70)" filter="url(#haze)"/>
+  <circle cx="512" cy="1560" r="820" fill="#05070b"/>
+  <circle cx="512" cy="1560" r="820" fill="none" stroke="#b4cbff" stroke-opacity=".75" stroke-width="3.5"/>
+  <!-- A：尖頂指向上方 -->
+  <path d="M318 672 L512 330 L706 672" fill="none" stroke="#f2f1ec" stroke-width="48" stroke-linejoin="miter" stroke-miterlimit="8"/>
+  <!-- 紅色燈塔 -->
+  <circle cx="512" cy="236" r="58" fill="#ff5533" opacity=".35" filter="url(#soft)"/>
+  <circle cx="512" cy="236" r="30" fill="#ff5533"/>
+</svg>

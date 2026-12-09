@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Argus">
+<rect width="200" height="200" fill="#050505"/>
+<path d="M42 138 L100 42 L158 138" fill="none" stroke="#f2f1ec" stroke-width="14" stroke-linejoin="miter" stroke-miterlimit="6"/>
+<path d="M22 172 Q100 146 178 172" fill="none" stroke="#f2f1ec" stroke-width="4" stroke-linecap="round" opacity=".75"/>
+<circle cx="100" cy="20" r="10" fill="#ff5533"/>
+</svg>

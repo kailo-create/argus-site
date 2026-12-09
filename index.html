@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="assets/icons/app-icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/icon-32.png">
+<link rel="apple-touch-icon" href="assets/icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#040405">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Argus">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Argus 阿格斯</title>
+<meta name="description" content="Argus 阿格斯：所有無人之地的 Mission Control。為無人基礎設施打造遠端指揮系統，從地面、軌道資料中心到火星。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&family=Noto+Sans+TC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* 設計方向：TerraFirma 式的任務公司網站。深色影像區塊與淺色文字區塊交錯，細體大字、大量留白、等寬小標籤。
+   色彩：夜 #0a0b0d／紙 #f3f2ee／墨 #161616／光束藍 #8ec5ff／警示橘 #ff5533 */
+:root{--dark:#0a0b0d;--dark2:#121417;--paper:#0d0e11;--ink:#f1f0ec;--mute-l:#9a9ea5;--mute-d:#9a9ea5;--line-l:#25282d;--line-d:#25282d;--beam:#8ec5ff;--ember:#ff5533;--ok:#6fcf97;
+ --sans:"Inter Tight","Noto Sans TC",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--dark);color:var(--ink);font:400 17px/1.65 var(--sans);letter-spacing:-.01em;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-weight:400;letter-spacing:-.035em;line-height:1.06;text-wrap:balance}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--beam);outline-offset:3px}
+html[lang="en"] t-zh,html[lang="zh-Hant"] t-en{display:none}
+.lab{font:500 12px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.dark{background:var(--dark);color:#f1f0ec}
+.light{background:var(--paper);color:var(--ink);border-top:1px solid var(--line-d)}
+.pad{padding:clamp(64px,7.5vw,116px) max(5vw,20px)}
+.wrap{max-width:1320px;margin-inline:auto}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:40px;padding:0 16px;border-radius:4px;font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;border:1px solid currentColor;background:none;transition:background .2s,color .2s,border-color .2s}
+.btn.fill{background:#f1f0ec;color:var(--dark);border-color:#f1f0ec}
+.btn.ghost{background:rgba(10,11,13,.45);border-color:rgba(255,255,255,.18);color:#f1f0ec;backdrop-filter:blur(8px)}
+.btn:hover{background:var(--ember);border-color:var(--ember);color:#fff}
+.light .btn.ink{background:#f1f0ec;color:var(--dark);border-color:#f1f0ec}
+.reveal{opacity:0;transition:opacity 1.2s ease}
+.reveal.in{opacity:1;transform:none}
+
+/* 深色段落星空、任務徽章 */
+.stars{background-image:radial-gradient(1px 1px at 12% 18%,rgba(255,255,255,.55),transparent 60%),radial-gradient(1px 1px at 72% 34%,rgba(255,255,255,.4),transparent 60%),radial-gradient(1.4px 1.4px at 38% 76%,rgba(220,232,255,.5),transparent 60%),radial-gradient(1px 1px at 88% 82%,rgba(255,255,255,.35),transparent 60%),radial-gradient(1px 1px at 55% 8%,rgba(255,255,255,.3),transparent 60%),radial-gradient(1.2px 1.2px at 25% 52%,rgba(255,255,255,.25),transparent 60%);background-size:420px 420px,360px 360px,520px 520px,300px 300px,460px 460px,380px 380px}
+.patch{display:block;width:min(200px,46vw);height:auto;aspect-ratio:1;margin-top:36px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <radialGradient id="pE" cx=".5" cy=".15" r=".9"><stop offset="0" stop-color="#2a4a70"/><stop offset=".6" stop-color="#0f1c2c"/><stop offset="1" stop-color="#05080c"/></radialGradient>
+ <clipPath id="pC"><circle cx="100" cy="100" r="70"/></clipPath>
+ <path id="pT" d="M100 100 m-83 0 a83 83 0 1 1 166 0 a83 83 0 1 1 -166 0"/>
+ <symbol id="patch" viewBox="0 0 200 200">
+  <circle cx="100" cy="100" r="97" fill="#0a0b0d" stroke="#f1f0ec" stroke-width="2"/>
+  <circle cx="100" cy="100" r="70" fill="#05070a" stroke="#f1f0ec" stroke-width="1.2"/>
+  <text font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="500" letter-spacing="2.6" fill="#f1f0ec"><textPath href="#pT" startOffset="0">ARGUS · 阿格斯 · NIGHT SHIFT BORN · ORBIT BOUND · MMXXVI ·</textPath></text>
+  <g clip-path="url(#pC)">
+   <g fill="#dfe7f0"><circle cx="52" cy="58" r=".9"/><circle cx="148" cy="52" r="1.1"/><circle cx="120" cy="40" r=".7"/><circle cx="70" cy="40" r=".8"/><circle cx="160" cy="88" r=".8"/><circle cx="40" cy="92" r=".7"/><circle cx="96" cy="34" r=".6"/></g>
+   <circle cx="100" cy="230" r="110" fill="url(#pE)"/>
+   <circle cx="100" cy="230" r="110" fill="none" stroke="#8ec5ff" stroke-opacity=".7" stroke-width="1.5"/>
+   <g fill="#ffad5c"><circle cx="92" cy="124" r="1"/><circle cx="98" cy="127" r="1.3"/><circle cx="104" cy="123" r=".9"/><circle cx="110" cy="128" r="1"/><circle cx="86" cy="130" r=".8"/></g>
+   <ellipse cx="100" cy="96" rx="66" ry="20" fill="none" stroke="#8ec5ff" stroke-width="1" stroke-dasharray="2 4" transform="rotate(-14 100 96)"/>
+   <path d="M66 86 Q100 60 134 86 Q100 112 66 86Z" fill="#0a0b0d" stroke="#f1f0ec" stroke-width="1.6"/>
+   <circle cx="100" cy="86" r="11" fill="#ff5533"/><circle cx="100" cy="86" r="4.2" fill="#0a0b0d"/><circle cx="103" cy="83" r="1.4" fill="#fff"/>
+   <g transform="translate(152 70) rotate(-14)"><rect x="-9" y="-2.5" width="7" height="5" fill="#2b4a6b" stroke="#8ec5ff" stroke-width=".5"/><rect x="2" y="-2.5" width="7" height="5" fill="#2b4a6b" stroke="#8ec5ff" stroke-width=".5"/><rect x="-2.5" y="-3.5" width="5" height="7" fill="#e9e6dd"/></g>
+  </g>
+  <text x="100" y="156" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" letter-spacing="2" fill="#f1f0ec" opacity=".8">MISSION 01</text>
+ </symbol>
+</defs></svg>
+
+<!-- ───────── NAV ───────── -->
+<style>
+.nav{position:fixed;inset:0 0 auto;z-index:50;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:16px max(3vw,16px);transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+.nav.solid{background:rgba(10,11,13,.82);backdrop-filter:blur(12px);border-color:var(--line-d)}
+.nav .l{justify-self:start}.nav .r{justify-self:end;display:flex;gap:8px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:#f1f0ec}
+.logo img{height:30px;width:auto;display:block}
+
+.lang{min-width:64px;justify-content:center}
+@media(max-width:620px){.nav .l{display:none}.nav{grid-template-columns:auto 1fr}.logo img{height:24px}}
+</style>
+<header class="nav" id="nav">
+  <nav class="l links" aria-label="Sections">
+    <a href="#route"><t-zh>願景</t-zh><t-en>Vision</t-en></a><a href="#start"><t-zh>起點</t-zh><t-en>Ground</t-en></a><a href="#orbit"><t-zh>軌道</t-zh><t-en>Orbit</t-en></a><a href="#mars"><t-zh>火星</t-zh><t-en>Mars</t-en></a><a href="#join"><t-zh>合作</t-zh><t-en>Contact</t-en></a>
+  </nav>
+  <a class="logo" href="#top" aria-label="Argus"><img src="assets/logo/argus-logo-light.svg" alt="ARGUS"></a>
+  <div class="r">
+    <span class="status"><i></i><t-zh>PHASE 0 · 第一版開發中</t-zh><t-en>PHASE 0 · v1 in development</t-en></span>
+    <button class="btn ghost lang" id="lang" type="button" aria-label="切換語言 Switch language">EN</button>
+    <a class="btn fill" href="#demo"><t-zh>指揮中心 Demo</t-zh><t-en>Mission Control demo</t-en></a>
+  </div>
+</header>
+
+<!-- ───────── HERO ───────── -->
+<style>
+.hero{position:relative;height:100svh;min-height:600px;overflow:hidden;background:#020305}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 60%}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,3,5,.55) 0,rgba(2,3,5,0) 26%,rgba(2,3,5,.1) 50%,rgba(2,3,5,.9) 100%)}
+.hero .copy{position:absolute;left:0;right:0;bottom:0;padding:0 max(3.5vw,20px) clamp(48px,7vw,96px);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.5fr);gap:32px;align-items:end}
+.hero h1{font-size:clamp(40px,6.4vw,100px);font-weight:300}
+.hero .side p{font-size:16px;color:#d6d7d9;max-width:24em;margin-bottom:20px}
+.hero .side .cta{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:860px){.hero .copy{grid-template-columns:minmax(0,1fr)}}
+.nav:not(.solid) .logo{opacity:0;pointer-events:none}.nav .logo{transition:opacity .3s}
+.hero img.mark{position:absolute;inset:auto;left:50%;transform:translateX(-50%);top:clamp(64px,7vw,92px);width:clamp(240px,38vw,560px);height:auto;object-fit:contain;opacity:.88;pointer-events:none;user-select:none}
+@media(prefers-reduced-motion:reduce){html body .hero h1{font-size:clamp(34px,4.6vw,72px)}
+@media(max-height:720px) and (min-width:861px){.hero .side p{display:none}}
+</style>
+<section class="hero dark" id="top">
+  <img src="assets/nasa-taiwan.jpg" alt="國際太空站拍攝的夜間地球 / Earth at night, from the ISS">
+  <div class="shade"></div>
+  <img class="mark" src="assets/logo/argus-logo-light.svg" alt="" aria-hidden="true">
+  <i class="beacon" aria-hidden="true"></i>
+  <i class="sat" aria-hidden="true"></i>
+  <i class="sat s2" aria-hidden="true"></i>
+  <div class="copy">
+    <div>
+      <div class="lab" style="color:var(--beam);margin-bottom:22px"><t-zh>從地球到火星</t-zh><t-en>From Earth to Mars</t-en></div>
+      <h1><t-zh><span class="ph">所有無人之地的</span><br><span class="ph">Mission Control。</span></t-zh><t-en>Mission Control for<br>every place without people.</t-en></h1>
+    </div>
+    <div class="side">
+      <p><t-zh>為永遠不會有人在場的基礎設施，打造遠端指揮系統。</t-zh><t-en>Remote command for infrastructure no one will ever stand inside.</t-en></p>
+      <div class="cta"><a class="btn fill" href="#route"><t-zh>看願景</t-zh><t-en>The vision</t-en></a><a class="btn ghost" href="#demo"><t-zh>進入指揮中心</t-zh><t-en>Enter Mission Control</t-en></a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── THESIS（一句大論點） ───────── -->
+<style>
+.thesis{text-align:center}
+.thesis .lab{color:var(--mute-d)}
+.thesis p.t{font-weight:300;font-size:clamp(26px,3.4vw,50px);line-height:1.3;letter-spacing:-.03em;color:#6f737a;max-width:24em;margin:28px auto 0;text-wrap:balance}
+.thesis p.t em{font-style:normal;color:#f1f0ec}
+</style>
+<section class="dark pad stars thesis" id="thesis"><div class="wrap">
+  <div class="lab"><t-zh>為什麼指揮中心會走向無人之地</t-zh><t-en>Why command moves to where no one is</t-en></div>
+  <p class="t reveal"><t-zh><span class="ph">資料中心、</span><span class="ph">能源場、</span><span class="ph">太空站，</span><em><span class="ph">關鍵設施</span><span class="ph">正一座座變成無人。</span></em><span class="ph">當現場永遠沒有人，</span><span class="ph">看守與判斷</span><span class="ph">就只能從遠端完成，</span><em><span class="ph">Argus 就是那個遠端。</span></em></t-zh><t-en>Datacenters, energy sites, space stations: <em>critical infrastructure is going unmanned, one site at a time.</em> When no one will ever be on site, watching and deciding must happen remotely. <em>Argus is that remote.</em></t-en></p>
+</div></section>
+
+<!-- ───────── TRAJECTORY（NASA 夜間地球邊緣） ───────── -->
+<style>
+#route{position:relative;overflow:hidden;min-height:100svh;display:flex;flex-direction:column;justify-content:center}
+#route .bg{position:absolute;inset:0;background:url(assets/nasa-limb.jpg) 50% 30%/cover}
+#route .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,11,13,.5) 0,rgba(10,11,13,.1) 30%,rgba(10,11,13,.65) 60%,rgba(10,11,13,.97) 100%)}
+.route{position:relative;width:100%}
+.route h2{font-size:clamp(40px,6vw,96px);font-weight:300;margin:18px 0 clamp(48px,7vw,104px)}
+.track{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px}
+.track::before{content:"";position:absolute;left:0;right:0;top:9px;height:1px;background:linear-gradient(90deg,#f1f0ec 0 12%,var(--beam) 12% 80%,var(--ember) 100%);opacity:.7}
+.stop{position:relative;padding-top:36px}
+.stop::before{content:"";position:absolute;top:0;left:0;width:19px;height:19px;border-radius:50%;background:var(--dark);border:1px solid var(--beam)}
+.stop.now::before{background:#f1f0ec;border-color:#f1f0ec}
+.stop.mars::before{background:var(--ember);border-color:var(--ember);box-shadow:0 0 0 8px rgba(255,85,51,.18)}
+.stop .lab{color:var(--beam)}.stop.now .lab{color:#f1f0ec}.stop.mars .lab{color:var(--ember)}
+.stop h3{font-size:clamp(26px,2.6vw,40px);margin:12px 0 8px}
+.stop p{color:#c9ccd0;font-size:15px}
+@media(max-width:960px){.track{grid-template-columns:repeat(2,minmax(0,1fr))}.track::before{display:none}}
+</style>
+<section class="dark pad" id="route">
+  <div class="bg" role="img" aria-label="國際太空站拍攝的夜間地球邊緣 / Earth's night limb, from the ISS"></div>
+  <div class="wrap route">
+    <div class="lab" style="color:var(--beam)"><t-zh>願景 · 航線</t-zh><t-en>Vision · Trajectory</t-en></div>
+    <h2><t-zh><span class="ph">從地面，</span><span class="ph">到軌道，</span><br><span class="ph">到火星。</span></t-zh><t-en>From the ground,<br>to orbit, to Mars.</t-en></h2>
+    <div class="track">
+      <div class="stop now reveal"><span class="lab">Now</span><h3><t-zh>地面機房</t-zh><t-en>Ground sites</t-en></h3><p><t-zh>第一版：無人站點 AI 值守</t-zh><t-en>v1: Unmanned-site AI watch</t-en></p></div>
+      <div class="stop reveal"><span class="lab">Next</span><h3><t-zh>無人基礎設施</t-zh><t-en>Infrastructure</t-en></h3><p><t-zh>資料中心、變電站、能源場</t-zh><t-en>Datacenters, substations, energy</t-en></p></div>
+      <div class="stop reveal"><span class="lab">LEO</span><h3><t-zh>軌道資料中心</t-zh><t-en>Orbital compute</t-en></h3><p><t-zh>算力在太空，沒有人能到場</t-zh><t-en>Compute in space, no one on site</t-en></p></div>
+      <div class="stop reveal"><span class="lab">Lunar</span><h3><t-zh>月面</t-zh><t-en>The Moon</t-en></h3><p><t-zh>延遲以秒計</t-zh><t-en>Seconds of delay</t-en></p></div>
+      <div class="stop mars reveal"><span class="lab">Mars</span><h3><t-zh>火星</t-zh><t-en>Mars</t-en></h3><p><t-zh>延遲以分鐘計，只能靠自主</t-zh><t-en>Minutes of delay; autonomy or nothing</t-en></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── START（起點：第一版 無人站點 AI 值守） ───────── -->
+<style>
+.start h2{font-size:clamp(36px,4.8vw,76px);font-weight:300;margin:18px 0 20px}
+.start .lede{font-size:19px;color:#d6d7d9;max-width:34em;letter-spacing:-.015em}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:clamp(40px,6vw,88px);border-top:1px solid var(--line-d);position:relative}
+.flow>div{padding:28px 24px 0 0;position:relative}
+.flow>div+div{padding-left:24px;border-left:1px solid var(--line-d)}
+.flow b{display:block;font:300 clamp(44px,4.4vw,64px)/1 var(--sans);letter-spacing:-.04em;color:#f1f0ec}
+.flow .lab{color:var(--beam);display:block;margin:14px 0 16px}
+.flow h3{font-size:clamp(22px,2vw,28px);margin-bottom:10px}
+.flow p{color:var(--mute-d);font-size:15px}
+.resp{margin-top:clamp(64px,8vw,120px)}
+.rh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 32px;border-top:1px solid var(--line-d);padding-top:28px;margin-bottom:28px}
+.rh h3{font-size:clamp(26px,2.8vw,40px);font-weight:300;order:-1}
+.rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line-d);border:1px solid var(--line-d)}
+.rgrid>div{background:var(--dark);padding:26px 24px;color:#f1f0ec}
+.rgrid svg{width:40px;height:40px;margin-bottom:18px}
+.rgrid h4{margin:0 0 8px;font-size:20px;font-weight:400;letter-spacing:-.02em}
+.rgrid p{color:var(--mute-d);font-size:14px}
+@media(max-width:860px){.rgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.rgrid{grid-template-columns:minmax(0,1fr)}}
+.start .more{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin-top:clamp(36px,5vw,64px);color:var(--mute-d)}
+@media(max-width:960px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.flow>div:nth-child(3){padding-left:0;border-left:0}.flow>div{padding-bottom:28px}}
+@media(max-width:560px){.flow{grid-template-columns:minmax(0,1fr)}.flow>div,.flow>div+div{padding-left:0;border-left:0;border-bottom:1px solid var(--line-d)}}
+</style>
+<section class="dark pad stars start" id="start"><div class="wrap">
+  <div class="lab" style="color:#f1f0ec"><t-zh>起點 · 現在</t-zh><t-en>Starting point · Now</t-en></div>
+  <h2><t-zh><span class="ph">從地面上的機房開始。</span></t-zh><t-en>It starts with server rooms on the ground.</t-en></h2>
+  <p class="lede"><t-zh>上軌道之前，先在地面把系統練好。第一版從機房與電信基地台開始：接上既有攝影機，AI 全天值守，只把真正的異常交給人。</t-zh><t-en>Before orbit, we prove the system on the ground. Version one starts with server rooms and cell sites: it plugs into existing cameras, AI watches around the clock, and only real anomalies reach a person.</t-en></p>
+  <div class="flow">
+    <div class="reveal"><b>01</b><span class="lab"><t-zh>接入</t-zh><t-en>Connect</t-en></span><h3><t-zh>接上既有攝影機</t-zh><t-en>Plug into existing cameras</t-en></h3><p><t-zh>不換設備，一台小主機接上就能用。</t-zh><t-en>No new hardware; one small box on site.</t-en></p></div>
+    <div class="reveal"><b>02</b><span class="lab"><t-zh>判斷</t-zh><t-en>Detect</t-en></span><h3><t-zh>認出兩種異常</t-zh><t-en>Two kinds of anomaly</t-en></h3><p><t-zh>有人或車進入、設備告警燈亮起；風吹、貓狗、車燈自動排除。</t-zh><t-en>People or vehicles entering, equipment alarm lights; wind, animals and headlights cleared.</t-en></p></div>
+    <div class="reveal"><b>03</b><span class="lab"><t-zh>通知</t-zh><t-en>Alert</t-en></span><h3><t-zh>例外即時通知</t-zh><t-en>Instant exception alerts</t-en></h3><p><t-zh>附截圖與短片，直接送到值守員的 LINE。</t-zh><t-en>Snapshot and clip, straight to the operator's LINE.</t-en></p></div>
+    <div class="reveal"><b>04</b><span class="lab"><t-zh>紀錄</t-zh><t-en>Record</t-en></span><h3><t-zh>每天自動值守報告</t-zh><t-en>Automatic daily watch report</t-en></h3><p><t-zh>幾點、哪支鏡頭、發生什麼、怎麼處理。</t-zh><t-en>When, which camera, what happened, how it was handled.</t-en></p></div>
+  </div>
+  <div class="resp">
+    <div class="rh"><span class="lab" style="color:var(--beam)"><t-zh>接著 · 從看見，到處置</t-zh><t-en>Next · From seeing to responding</t-en></span><h3><t-zh>AI 看見之後，站點自己動起來。</t-zh><t-en>Once AI sees it, the site responds.</t-en></h3></div>
+    <div class="rgrid">
+      <div class="reveal"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 10l28 28M38 10L10 38" stroke="currentColor" stroke-width="2"/><g fill="none" stroke="#8ec5ff"><circle cx="10" cy="10" r="6"/><circle cx="38" cy="10" r="6"/><circle cx="10" cy="38" r="6"/><circle cx="38" cy="38" r="6"/></g></svg><h4><t-zh>無人機出勤</t-zh><t-en>Drone dispatch</t-en></h4><p><t-zh>自動起飛到現場，從空中確認與追蹤。</t-zh><t-en>Launches to the scene to verify and track from above.</t-en></p></div>
+      <div class="reveal"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="18" width="26" height="9" fill="currentColor"/><rect x="32" y="12" width="9" height="8" fill="currentColor"/><path d="M11 27v12M17 27v12M26 27v12M32 27v12" stroke="#8ec5ff" stroke-width="2"/></svg><h4><t-zh>巡檢機器人</t-zh><t-en>Inspection robots</t-en></h4><p><t-zh>沿路線巡檢機櫃與設備，接到事件就前往查看。</t-zh><t-en>Patrol racks and equipment; go check on events.</t-en></p></div>
+      <div class="reveal"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 19h8l12-9v28l-12-9H8z" fill="currentColor"/><path d="M33 17q5 7 0 14M37 12q9 12 0 24" fill="none" stroke="#8ec5ff" stroke-width="2"/></svg><h4><t-zh>廣播與警報</t-zh><t-en>Broadcast &amp; alarms</t-en></h4><p><t-zh>對未授權進入的人現場廣播、啟動警報與閃燈。</t-zh><t-en>Broadcast, sirens and strobes for unauthorized entry.</t-en></p></div>
+      <div class="reveal"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="10" width="24" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 36a12 12 0 1 0 0-.1M24 26v10l6 4" fill="none" stroke="#8ec5ff" stroke-width="2"/></svg><h4><t-zh>遠端操作</t-zh><t-en>Remote operation</t-en></h4><p><t-zh>遠端重啟設備、切換備援電源與空調。</t-zh><t-en>Restart equipment, fail over power and cooling remotely.</t-en></p></div>
+      <div class="reveal"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6l15 6v11c0 10-7 16-15 19C16 39 9 33 9 23V12z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17 24l5 5 9-10" fill="none" stroke="#8ec5ff" stroke-width="2"/></svg><h4><t-zh>一鍵派工與通報</t-zh><t-en>One-tap dispatch</t-en></h4><p><t-zh>AI 備好位置、截圖與紀錄，值守員確認後派維運人員，必要時通報警消。</t-zh><t-en>AI packages location, snapshot and log; the operator dispatches field crews or emergency services.</t-en></p></div>
+      <div class="reveal"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="6" width="28" height="36" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16h16M16 23h16M16 30h10" stroke="#8ec5ff" stroke-width="2"/></svg><h4><t-zh>事件檔案</t-zh><t-en>Incident file</t-en></h4><p><t-zh>時間、位置、影片、處置過程，完整留存、可追溯。</t-zh><t-en>Time, location, video and every action, kept and traceable.</t-en></p></div>
+    </div>
+    <p class="src" style="margin-top:20px"><t-zh>以上為規劃中的能力，第一版先做上方四項。不做人臉辨識。</t-zh><t-en>Planned capabilities; version one ships the four above. No face recognition.</t-en></p>
+  </div>
+  <div class="more"><a class="btn ghost" href="#demo"><t-zh>在 Demo 裡試試看</t-zh><t-en>Try it in the demo</t-en> →</a><span class="lab"><t-zh>同一套方法，接著帶上軌道與火星</t-zh><t-en>The same method, then to orbit and Mars</t-en></span></div>
+</div></section>
+
+<!-- ───────── ORBITAL DATACENTER ───────── -->
+<style>
+.odc{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(32px,5vw,96px);align-items:center}
+.odc h2,.mars-s h2{font-size:clamp(36px,4.8vw,76px);font-weight:300;margin:18px 0 28px}
+.pts{list-style:none;margin:0;padding:0;border-top:1px solid var(--line-d)}
+.pts li{display:grid;grid-template-columns:44px minmax(0,1fr);padding:18px 0;border-bottom:1px solid var(--line-d)}
+.pts li .lab{color:var(--beam);padding-top:4px}
+.pts li p{font-size:18px;letter-spacing:-.015em}
+.pts li p span{display:block;color:var(--mute-d);font-size:15px;margin-top:4px}
+.odc svg{width:100%;height:auto;display:block}
+.shot{position:relative;margin:0}
+.shot img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border:1px solid var(--line-d)}
+.shot .co{position:absolute;font:500 10px/1.5 var(--mono);letter-spacing:.08em;color:#c9ccd0;background:rgba(5,6,8,.72);border:1px solid rgba(142,197,255,.35);padding:6px 9px;backdrop-filter:blur(4px)}
+.shot .co b{display:block;font-weight:500;color:var(--beam)}
+.shot .co.warn{border-color:rgba(255,85,51,.5)}.shot .co.warn b{color:var(--ember)}
+.shot .c1{left:4%;top:8%}.shot .c2{right:4%;top:8%}.shot .c3{right:6%;bottom:22%}
+.shot figcaption{margin-top:12px;font:500 10px/1.5 var(--mono);letter-spacing:.06em;color:#6f737a}
+@media(max-width:560px){.shot .co{font-size:9px;padding:4px 6px}}
+@media(max-width:960px){.odc{grid-template-columns:minmax(0,1fr)}.odc .art{order:-1}}
+</style>
+<section class="dark pad stars" id="orbit"><div class="wrap odc">
+  <div class="reveal">
+    <div class="lab" style="color:var(--beam)"><t-zh>終點之一 · 軌道資料中心</t-zh><t-en>Destination · Orbital datacenters</t-en></div>
+    <h2><t-zh><span class="ph">當算力升上軌道，</span><br><span class="ph">誰來指揮？</span></t-zh><t-en>When compute goes to orbit,<br>who's in command?</t-en></h2>
+    <ul class="pts">
+      <li><span class="lab">01</span><p><t-zh>永遠沒有人在現場</t-zh><t-en>No one will ever be on site</t-en><span><t-zh>所有判斷與處置，都得從遠端完成。</t-zh><t-en>Every decision and action happens remotely.</t-en></span></p></li>
+      <li><span class="lab">02</span><p><t-zh>熱、電、碰撞，每一秒都要有人看著</t-zh><t-en>Heat, power, debris, every second</t-en><span><t-zh>AI 不間斷監看遙測，只把例外交給人。</t-zh><t-en>AI watches telemetry nonstop; people get the exceptions.</t-en></span></p></li>
+      <li><span class="lab">03</span><p><t-zh>一個指揮中心，管一整個星座</t-zh><t-en>One control room, a whole constellation</t-en><span><t-zh>和在地面上一人顧數十個現場，是同一套方法。</t-zh><t-en>The same method as one operator for dozens of ground sites.</t-en></span></p></li>
+    </ul>
+  </div>
+  <figure class="art shot reveal">
+    <img src="assets/nasa-iss.jpg" alt="國際太空站與地球 / The International Space Station above Earth" loading="lazy">
+    <i class="scan" aria-hidden="true"></i>
+    <span class="co c1"><b>THERMAL · RACK C</b><span data-tick="41.2" data-spread="0.4" data-unit="°C">41.2°C</span> · NOMINAL</span>
+    <span class="co c2"><b>POWER · ARRAY 4B</b><span data-tick="98" data-spread="1" data-unit="%" data-int>98%</span> · NOMINAL</span>
+    <span class="co c3 warn"><b>DEBRIS · 12 KM</b>TRACKING → OPERATOR</span>
+    <figcaption><t-zh>概念示意：以國際太空站照片示範軌道設施的遙測監看，非實際數據。影像：NASA</t-zh><t-en>Concept: orbital telemetry illustrated on a photo of the ISS; not real data. Image: NASA</t-en></figcaption>
+  </figure>
+</div></section>
+
+<!-- ───────── MARS ───────── -->
+<style>
+.mars-s{position:relative;overflow:hidden}
+.mars-s .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(32px,5vw,96px);align-items:center}
+.planet{position:relative;width:100%;max-width:560px;aspect-ratio:1;border-radius:50%;margin-left:auto;background:#1a0d08 url(assets/nasa-mars.jpg) center/106%;
+ box-shadow:inset -110px -70px 160px rgba(0,0,0,.92),inset 18px 14px 40px rgba(255,190,150,.12),0 0 140px rgba(255,120,70,.08);filter:saturate(1.15) contrast(1.05)}
+.planet::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 28%,rgba(255,200,160,.10),transparent 45%)}
+.mars-s .big{display:flex;align-items:baseline;gap:14px;margin:32px 0 6px}
+.mars-s .big b{font:300 clamp(64px,8vw,120px)/1 var(--sans);letter-spacing:-.05em;color:var(--ember)}
+.mars-s .big span{color:#c9ccd0;font-size:17px}
+.mars-s p.l{font-size:19px;color:#d6d7d9;max-width:30em;letter-spacing:-.015em}
+@media(max-width:960px){.mars-s .wrap{grid-template-columns:minmax(0,1fr)}.planet{max-width:340px;margin:0 auto}}
+</style>
+<section class="dark pad stars mars-s" id="mars"><div class="wrap">
+  <div class="reveal">
+    <div class="lab" style="color:var(--ember)"><t-zh>終點 · 火星</t-zh><t-en>Destination · Mars</t-en></div>
+    <h2><t-zh><span class="ph">在火星上，</span><br><span class="ph">沒有人能即時遙控。</span></t-zh><t-en>On Mars,<br>no one can drive in real time.</t-en></h2>
+    <p class="l"><t-zh>訊號一來一回要幾十分鐘，太陽擋在中間時還會斷訊數週。現場只能靠自主系統判斷，人負責關鍵決策。這正是 Argus 從第一天就在做的事。</t-zh><t-en>A round trip takes tens of minutes, and when the Sun gets in the way the link can drop for weeks. On site, only autonomy works, with people making the key calls. That is what Argus does from day one.</t-en></p>
+    <div class="big"><b>20+</b><span><t-zh>分鐘 · 地球到火星單程訊號延遲（最長）</t-zh><t-en>minutes · Earth–Mars one-way delay (max)</t-en></span></div>
+    <p class="src"><t-zh>來源：</t-zh><t-en>Source: </t-en><a href="https://www.nasa.gov/wp-content/uploads/2024/01/mars-communications-disruption-and-delay.pdf" target="_blank" rel="noopener">NASA, Mars Communications Disruption and Delay</a></p>
+  </div>
+  <div class="planet reveal" role="img" aria-label="維京號拍攝的火星 / Mars, Viking Orbiter mosaic"><i class="relay" aria-hidden="true"></i></div>
+</div></section>
+
+<!-- ───────── MISSION ───────── -->
+<style>
+.mission{display:grid;grid-template-columns:minmax(0,.32fr) minmax(0,1fr);gap:clamp(24px,5vw,96px);align-items:center}
+.mission .big{font-size:clamp(32px,4.4vw,64px);line-height:1.12;letter-spacing:-.035em;font-weight:300}
+.mission .patch{margin-top:28px}
+@media(max-width:860px){.mission{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="light pad stars" id="mission"><div class="wrap mission">
+  <div><div class="lab"><t-zh>我們的任務</t-zh><t-en>Our mission</t-en></div><svg class="patch" role="img" aria-label="Argus mission patch"><use href="#patch"/></svg></div>
+  <p class="big reveal"><t-zh><span class="ph">機器不間斷地看，</span><br><span class="ph">人只做關鍵判斷。</span></t-zh><t-en>Machines never stop watching.<br>People make the calls that matter.</t-en></p>
+</div></section>
+
+<!-- ───────── WHY（願景四個面向） ───────── -->
+<style>
+#vision{padding-top:0}
+.vhead{border-top:1px solid var(--line-l);padding-top:28px;margin-bottom:clamp(32px,5vw,64px)}
+.vhead h2{font-size:clamp(34px,4.6vw,68px);font-weight:300;margin-top:16px}
+.vgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line-l)}
+.vcell{padding:28px 24px 8px 0;border-right:1px solid var(--line-l)}
+.vcell+.vcell{padding-left:24px}
+.vcell:last-child{border-right:0}
+.vcell b{display:block;font:300 48px/1 var(--sans);letter-spacing:-.04em;margin-bottom:10px}
+.vcell .lab{color:var(--mute-l)}
+.vcell h3{font-size:clamp(22px,1.9vw,28px);margin:26px 0 12px}
+.vcell p{color:#b4b7bc;font-size:15px}
+.src{font-size:12px;color:var(--mute-d)}
+.src a{color:inherit}
+@media(max-width:960px){.vgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.vcell:nth-child(2){border-right:0}.vcell:nth-child(3){padding-left:0}.vcell:nth-child(-n+2){border-bottom:1px solid var(--line-l)}}
+@media(max-width:560px){.vgrid{grid-template-columns:minmax(0,1fr)}.vcell,.vcell+.vcell{border-right:0;padding-left:0;border-bottom:1px solid var(--line-l)}}
+</style>
+<section class="light pad stars" id="vision"><div class="wrap">
+  <div class="vhead"><div class="lab" style="color:var(--beam)"><t-zh>願景 · 四個面向</t-zh><t-en>Vision · Four sides</t-en></div><h2><t-zh><span class="ph">為什麼這條路，</span><span class="ph">通往火星。</span></t-zh><t-en>Why this road leads to Mars.</t-en></h2></div>
+  <div class="vgrid">
+    <div class="vcell reveal"><b>01</b><span class="lab"><t-zh>趨勢</t-zh><t-en>Shift</t-en></span><h3><t-zh>關鍵設施，正走向無人。</t-zh><t-en>Critical infrastructure is going uncrewed.</t-en></h3><p><t-zh>資料中心、能源場、太空站，越來越多設施本來就沒有人駐守。</t-zh><t-en>Datacenters, energy sites, space stations: more and more run with no one on site.</t-en></p></div>
+    <div class="vcell reveal"><b>02</b><span class="lab"><t-zh>技術</t-zh><t-en>Technology</t-en></span><h3><t-zh>感測器會變，迴路不變。</t-zh><t-en>New sensors, same loop.</t-en></h3><p><t-zh>攝影機、熱影像、衛星遙測，都接進同一條指揮迴路。</t-zh><t-en>Cameras, thermal, satellite telemetry: all on one command loop.</t-en></p></div>
+    <div class="vcell reveal"><b>03</b><span class="lab"><t-zh>商業</t-zh><t-en>Business</t-en></span><h3><t-zh>從地面開始累積。</t-zh><t-en>Built on the ground first.</t-en></h3><p><t-zh>今天在地面累積營收與實戰資料，一路帶上軌道。</t-zh><t-en>Revenue and field data earned on the ground today, carried to orbit.</t-en></p></div>
+    <div class="vcell reveal"><b>04</b><span class="lab"><t-zh>終點</t-zh><t-en>Destination</t-en></span><h3><t-zh>火星。</t-zh><t-en>Mars.</t-en></h3><p><t-zh>延遲以分鐘計的地方，只有自主系統加上人的判斷行得通。</t-zh><t-en>Where delay is measured in minutes, only autonomy plus human judgment works.</t-en></p></div>
+  </div>
+</div></section>
+
+<!-- ───────── FLEET（平台卡片牆） ───────── -->
+<style>
+.fleet h2{margin:16px 0 clamp(32px,5vw,56px)}
+.cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.card{position:relative;display:block;overflow:hidden;min-height:300px;background:#0f1114;border:1px solid var(--line-d);color:#f1f0ec;text-decoration:none;grid-column:span 2;isolation:isolate}
+.card.w{grid-column:span 6;min-height:380px}
+.card.h{grid-column:span 3;min-height:340px}
+.card .bg{position:absolute;inset:0;z-index:-1;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.card .bg img{width:100%;height:100%;object-fit:cover;filter:saturate(.9) brightness(.75)}
+.card.grid .bg{background-image:linear-gradient(rgba(142,197,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(142,197,255,.06) 1px,transparent 1px);background-size:28px 28px}
+.card .bg svg{position:absolute;inset:12% 14% 26%;width:72%;height:62%}
+.card::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 45%,rgba(5,6,8,.85))}
+.card:hover .bg{transform:scale(1.04)}
+.feed{background:radial-gradient(120% 90% at 50% 0%,#1d2a26 0%,#0b100f 60%,#060808 100%)}
+.feed::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px),linear-gradient(transparent 55%,rgba(120,160,140,.08) 55%),linear-gradient(90deg,transparent 49.9%,rgba(140,170,150,.06) 50%,transparent 50.1%)}
+.feed .fh,.feed .fl{position:absolute;left:18px;right:18px;display:flex;justify-content:space-between;font:500 10px/1 var(--mono);letter-spacing:.08em;color:#9fb2a8}
+.feed .fh{top:42px}.feed .fl{top:calc(100% - 118px);color:#6f8178}
+.feed .fh i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ember);margin-right:6px;animation:pulse 2s infinite}
+.feed .fz{position:absolute;left:30%;top:28%;width:42%;height:40%;border:1px dashed rgba(255,85,51,.55);background:rgba(255,85,51,.05)}
+.feed .fz span,.feed .bb span{position:absolute;top:-15px;left:-1px;font:500 9px/1 var(--mono);letter-spacing:.06em;white-space:nowrap}
+.feed .fz span{color:rgba(255,85,51,.8)}
+.feed .bb{position:absolute;border:1.5px solid}
+.feed .bb.p{left:48%;top:36%;width:7%;height:24%;border-color:var(--ember);box-shadow:0 0 18px rgba(255,85,51,.35)}.feed .bb.p span{color:var(--ember)}
+.feed .bb.c{left:12%;top:58%;width:9%;height:9%;border-color:rgba(142,197,255,.6);border-style:dashed}.feed .bb.c span{color:var(--beam)}
+.feed .bb.v{left:78%;top:46%;width:14%;height:13%;border-color:rgba(142,197,255,.6);border-style:dashed}.feed .bb.v span{color:var(--beam);left:auto;right:-1px}
+.feed .racks{position:absolute;left:10%;right:10%;top:24%;height:46%;display:flex;gap:4%}
+.feed .racks i{flex:1;background:linear-gradient(180deg,#141a19,#0c100f);border:1px solid #243029;background-image:repeating-linear-gradient(180deg,transparent 0 9px,rgba(140,190,160,.10) 9px 10px)}
+.feed .bb.led{left:34%;top:30%;width:6%;height:9%;border-color:var(--ember);box-shadow:0 0 16px rgba(255,85,51,.45)}.feed .bb.led span{color:var(--ember)}
+.feed .bb.led::after{content:"";position:absolute;left:35%;top:30%;width:30%;height:40%;border-radius:50%;background:#ff5533;box-shadow:0 0 10px #ff5533}
+.feed .bb.p{left:84%;top:30%;width:8%;height:36%}.feed .bb.p span{left:auto;right:-1px}
+.feed .bb.c{left:58%;top:22%;width:14%;height:8%}
+.aerial{background:radial-gradient(90% 80% at 50% 50%,#2a2f2a 0%,#161a17 70%,#0c0f0d 100%)}
+.aerial::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:24px 24px}
+.aerial .fh,.aerial .fl{position:absolute;left:18px;right:18px;display:flex;justify-content:space-between;font:500 10px/1 var(--mono);letter-spacing:.08em;color:#a8b3ab}
+.aerial .fh{top:42px}.aerial .fl{top:calc(100% - 118px);color:#7d877f}
+.aerial .fh i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--beam);margin-right:6px}
+.aerial .site{position:absolute;left:26%;top:22%;width:48%;height:48%;transform:rotate(-8deg)}
+.aerial .site i{position:absolute;display:block}
+.aerial .fence{inset:0;border:1px dashed rgba(220,225,215,.45)}
+.aerial .tower{left:58%;top:18%;width:18%;aspect-ratio:1;border-radius:50%;border:2px solid #cfd4cc;background:radial-gradient(circle,#cfd4cc 0 18%,transparent 19%)}
+.aerial .cab{width:16%;height:14%;background:#9aa39b;border:1px solid #c7cec6}
+.aerial .cab.a{left:12%;top:20%}.aerial .cab.b{left:12%;top:42%;background:#c96a48}.aerial .cab.c{left:12%;top:64%}
+.aerial .road{left:-30%;top:84%;width:160%;height:8%;background:#3a3f3a}
+.aerial .bb{position:absolute;border:1.5px solid}
+.aerial .bb span{position:absolute;top:-15px;left:-1px;font:500 9px/1 var(--mono);letter-spacing:.06em;white-space:nowrap}
+.aerial .bb.hot{left:29.5%;top:44.5%;width:11%;height:9%;border-color:var(--ember);box-shadow:0 0 18px rgba(255,85,51,.4)}.aerial .bb.hot span{color:var(--ember);top:auto;bottom:-16px;background:rgba(12,15,13,.85);padding:2px 4px}
+.aerial .bb{z-index:1}
+.aerial .bb.ok{left:52%;top:23%;width:13%;height:16%;border-color:rgba(142,197,255,.6);border-style:dashed}.aerial .bb.ok span{color:var(--beam)}
+.card .tag{position:absolute;top:16px;left:18px;font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#c9ccd0}
+.card .tag.now{color:var(--beam)}.card .tag.far{color:var(--ember)}
+.card .arr{position:absolute;top:14px;right:16px;font:14px var(--mono);color:#c9ccd0;transition:transform .3s}
+.card:hover .arr{transform:translate(3px,-3px)}
+.card .nm{position:absolute;left:18px;right:18px;bottom:18px}
+.card .nm b{display:block;font-weight:400;font-size:clamp(20px,1.7vw,26px);letter-spacing:-.02em}
+.card .nm span{display:block;margin-top:6px;color:#9a9ea5;font-size:14px}
+.card.w .nm b{font-size:clamp(26px,2.6vw,40px);font-weight:300}
+@media(max-width:900px){.card,.card.h{grid-column:span 3}.card.w{grid-column:span 6}}
+@media(max-width:560px){.card,.card.h,.card.w{grid-column:span 6;min-height:260px}}
+</style>
+<section class="dark pad stars fleet" id="fleet"><div class="wrap">
+  <div class="lab" style="color:var(--mute-d)"><t-zh>平台</t-zh><t-en>Platform</t-en></div>
+  <h2><t-zh><span class="ph">一個指揮中心，</span><br><span class="ph">接上所有無人現場。</span></t-zh><t-en>One Mission Control,<br>every unmanned site.</t-en></h2>
+  <div class="cards">
+    <a class="card w reveal" href="#demo"><div class="bg"><img src="assets/nasa-limb.jpg" alt="" loading="lazy"></div><span class="tag now"><t-zh>核心</t-zh><t-en>Core</t-en></span><span class="arr">↗</span><div class="nm"><b>Argus Mission Control</b><span><t-zh>一位值守員，同時指揮地面、軌道與火星上的現場。</t-zh><t-en>One operator commanding sites on the ground, in orbit and on Mars.</t-en></span></div></a>
+    <a class="card h reveal" href="#start"><div class="bg feed" aria-hidden="true"><div class="fh"><span>CAM-02 · RACK ROOM · TW-0417</span><span><i></i>LIVE 14:07:21</span></div><div class="racks"><i></i><i></i><i></i><i></i><i></i></div><div class="bb led"><span>UPS ALARM LED · RED</span></div><div class="bb p"><span>PERSON 94% · DOOR</span></div><div class="bb c"><span>AIRFLOW · CLEARED</span></div><div class="fl"><span>AI · 23 FILTERED</span><span>2 → OPERATOR</span></div></div><span class="tag now"><t-zh>現在 · 第一版</t-zh><t-en>Now · v1</t-en></span><span class="arr">↗</span><div class="nm"><b><t-zh>無人站點 AI 值守</t-zh><t-en>Unmanned-site AI watch</t-en></b><span><t-zh>接上機房既有攝影機，只把異常交給人。</t-zh><t-en>Plugs into existing cameras; only anomalies reach a person.</t-en></span></div></a>
+    <a class="card h reveal" href="#start"><div class="bg aerial" aria-hidden="true"><div class="fh"><span>DRONE-01 · ALT 60 M · TW-0417</span><span><i></i>INSPECTION</span></div><div class="site"><i class="fence"></i><i class="tower"></i><i class="cab a"></i><i class="cab b"></i><i class="cab c"></i><i class="road"></i></div><div class="bb hot"><span>CABINET B · 71°C</span></div><div class="bb ok"><span>TOWER · NOMINAL</span></div><div class="fl"><span>THERMAL OVERLAY</span><span>1 → OPERATOR</span></div></div><span class="tag"><t-zh>之後</t-zh><t-en>Next</t-en></span><span class="arr">↗</span><div class="nm"><b><t-zh>無人機與巡檢機器人</t-zh><t-en>Drones &amp; inspection robots</t-en></b><span><t-zh>異常發生時自動出動，從空中與現場確認。</t-zh><t-en>Dispatched on anomalies to verify from the air and on site.</t-en></span></div></a>
+    <a class="card h reveal" href="#orbit"><div class="bg"><img src="assets/nasa-iss.jpg" alt="" loading="lazy"></div><span class="tag"><t-zh>未來 · LEO</t-zh><t-en>Future · LEO</t-en></span><span class="arr">↗</span><div class="nm"><b><t-zh>軌道資料中心</t-zh><t-en>Orbital datacenters</t-en></b><span><t-zh>熱、電、碎片，每一秒都要有人看著。</t-zh><t-en>Heat, power, debris: watched every second.</t-en></span></div></a>
+    <a class="card h reveal" href="#mars"><div class="bg"><img src="assets/nasa-mars.jpg" alt="" loading="lazy" style="object-position:50% 70%"></div><span class="tag far"><t-zh>終點 · 火星</t-zh><t-en>Destination · Mars</t-en></span><span class="arr">↗</span><div class="nm"><b><t-zh>火星前哨</t-zh><t-en>Mars outposts</t-en></b><span><t-zh>延遲二十分鐘以上，現場只能自主。</t-zh><t-en>20+ minutes of delay; the site must act on its own.</t-en></span></div></a>
+  </div>
+</div></section>
+
+<!-- ───────── DEMO ───────── -->
+<style>
+#demo{padding-top:0}
+.demo .intro{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px 40px;border-top:1px solid var(--line-d);padding-top:28px;margin-bottom:24px}
+.demo h2{font-size:clamp(34px,4.6vw,68px);font-weight:300}
+.demo .intro p{color:var(--mute-d);margin-top:14px;max-width:38em;font-size:15px}
+.note{color:var(--mute-d)}
+.console{display:grid;grid-template-columns:230px minmax(0,1fr) 310px;border:1px solid var(--line-d);background:#07080a;border-radius:6px;overflow:hidden}
+.sites{border-right:1px solid var(--line-d);padding:10px;display:flex;flex-direction:column;gap:6px}
+.sites h3,.queue h3{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute-d);padding:8px 6px}
+.site{display:block;width:100%;text-align:left;background:none;border:1px solid transparent;padding:10px;border-radius:4px;min-height:44px}
+.site b{display:block;font-size:14px;font-weight:500}
+.site span{font:12px var(--mono);color:var(--mute-d)}
+.site.on{border-color:var(--line-d);background:var(--dark2)}
+.site .dot{float:right;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-top:6px}
+.site .dot.hot{background:var(--ember);box-shadow:0 0 0 4px rgba(255,85,51,.18)}
+.site.future span{color:var(--beam)}
+.feed{display:flex;flex-direction:column;border-right:1px solid var(--line-d)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line-d)}
+.stats div{padding:12px 14px;border-right:1px solid var(--line-d)}
+.stats div:last-child{border-right:0}
+.stats b{display:block;font:300 30px/1 var(--sans);letter-spacing:-.03em}
+.stats b.ember{color:var(--ember)}
+.stats span{font:12px var(--mono);color:var(--mute-d);white-space:nowrap}
+.screen{position:relative;min-height:400px;flex:1;cursor:crosshair;touch-action:none}
+.screen canvas{position:absolute;inset:0;width:100%;height:100%}
+.hint{position:absolute;left:12px;bottom:10px;background:rgba(0,0,0,.6);padding:6px 10px;font:12px var(--mono);pointer-events:none;border-radius:3px}
+.feedbar{display:flex;flex-wrap:wrap;gap:8px;padding:10px;border-top:1px solid var(--line-d)}
+.chip{min-height:38px;padding:0 14px;background:none;border:1px solid var(--line-d);border-radius:4px;font:500 12px var(--mono);letter-spacing:.04em}
+.chip:hover{border-color:#f1f0ec}
+.queue{padding:10px;display:flex;flex-direction:column;max-height:580px}
+.list{overflow-y:auto;display:flex;flex-direction:column;gap:8px;flex:1}
+.ev{border:1px solid var(--line-d);padding:10px;border-radius:4px}
+.ev.alert{border-color:var(--ember);background:#1a0c08}
+.ev .top{display:flex;justify-content:space-between;gap:8px;font:12px var(--mono);color:var(--mute-d)}
+.ev b{display:block;margin:4px 0 8px;font-size:14px;font-weight:500}
+.ev .acts{display:flex;flex-wrap:wrap;gap:6px}
+.ev .acts button{min-height:34px;padding:0 10px;font-size:13px;background:#f1f0ec;color:var(--dark);border:0;border-radius:3px}
+.ev .acts button.ghost{background:none;color:#f1f0ec;border:1px solid var(--line-d)}
+.ev .done{font-size:13px;color:var(--ok);margin-top:4px}
+.ev.shut{cursor:pointer;padding:8px 10px;opacity:.8}.ev.shut b{margin:2px 0 0;font-size:13px}.ev.shut:hover{opacity:1}
+.ev .more{font:12px var(--mono);color:var(--mute-d)}
+.ev .acts button{min-height:30px;font-size:12px}
+.feat{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 10px}
+.feat .lab{width:100%;color:var(--beam);font-size:10px;margin-bottom:2px}
+.feat i{font-style:normal;font-size:12px;padding:2px 7px;border:1px solid var(--line-d);border-radius:3px;color:#d6d7d9}
+.ev .acts{margin-top:8px}
+.empty{color:var(--mute-d);font-size:14px;padding:16px 6px}
+.report{margin-top:16px;border:1px solid var(--line-d);background:var(--dark2);padding:22px;border-radius:6px}
+.report[hidden]{display:none}
+.report h3{font-size:22px;margin-bottom:12px}
+.report pre{white-space:pre-wrap;margin:0;font:13px/1.75 var(--mono);color:#d9dbde}
+@media(max-width:1020px){.console{grid-template-columns:minmax(0,1fr)}.sites{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line-d)}.sites h3{display:none}.site{min-width:180px}.feed{border-right:0}.queue{border-top:1px solid var(--line-d);max-height:420px}}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats div:nth-child(2){border-right:0}.stats div:nth-child(-n+2){border-bottom:1px solid var(--line-d)}.screen{min-height:300px}}
+</style>
+<section class="dark pad demo stars" id="demo"><div class="wrap">
+  <div class="intro">
+    <div><div class="lab" style="color:var(--mute-d)">Demo</div>
+      <h2 style="margin-top:14px"><t-zh><span class="ph">進入指揮中心。</span></t-zh><t-en>Enter Mission Control.</t-en></h2>
+      <p><t-zh>先從現在的地面站點開始：拖曳框出警戒區，AI 只看框裡；有人進入或機櫃告警燈亮起，才交給你。再切到軌道與火星，看同一套方法怎麼延伸。</t-zh><t-en>Start with today's ground site: drag to draw a zone; only entries or a cabinet alarm light reach you. Then switch to orbit and Mars to see the same method extend.</t-en></p></div>
+    <span class="lab note"><t-zh>模擬資料，非真實影像</t-zh><t-en>Simulated data, not real footage</t-en></span>
+  </div>
+  <div class="console">
+    <div class="sites" id="sites"></div>
+    <div class="feed">
+      <div class="stats">
+        <div><b id="sT">0</b><span><t-zh>本班事件</t-zh><t-en>Events</t-en></span></div>
+        <div><b id="sA">0</b><span><t-zh>AI 自動排除</t-zh><t-en>AI cleared</t-en></span></div>
+        <div><b id="sH" class="ember">0</b><span><t-zh>交給值守員</t-zh><t-en>To operator</t-en></span></div>
+        <div><b id="sC">0</b><span><t-zh>已處置</t-zh><t-en>Resolved</t-en></span></div>
+      </div>
+      <div class="screen" id="screen"><canvas id="cam"></canvas><div class="hint" id="hint"></div></div>
+      <div class="feedbar"><button class="chip" id="reset"><t-zh>重設警戒區</t-zh><t-en>Reset zone</t-en></button><button class="chip" id="burst"><t-zh>觸發異常</t-zh><t-en>Trigger anomaly</t-en></button><button class="chip" id="mkrep"><t-zh>產生任務報告</t-zh><t-en>Mission report</t-en></button></div>
+    </div>
+    <div class="queue"><h3><t-zh>待處理事件</t-zh><t-en>Event queue</t-en></h3><div class="list" id="list"></div></div>
+  </div>
+  <div class="report" id="report" hidden><h3><t-zh>任務報告</t-zh><t-en>Mission report</t-en></h3><pre id="rep"></pre><div class="feedbar" style="padding:14px 0 0;border:0"><button class="chip" id="copy"></button></div></div>
+</div></section>
+
+<!-- ───────── OBJECTIVES + PATH ───────── -->
+<style>
+.del h2{font-size:clamp(34px,4.6vw,68px);font-weight:300;margin:16px 0 clamp(32px,5vw,64px)}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line-l)}
+.fig{padding:28px 28px 8px 0;border-right:1px solid var(--line-l)}
+.fig+.fig{padding-left:28px}
+.fig:last-child{border-right:0}
+.fig b{display:block;font:300 clamp(64px,8vw,128px)/1 var(--sans);letter-spacing:-.05em;margin-bottom:14px}
+.fig p{color:#b4b7bc;font-size:15px}
+.steps{list-style:none;margin:clamp(56px,7vw,104px) 0 0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:1px solid var(--line-l)}
+.steps li{padding:18px 16px 0 0;position:relative}
+.steps li::before{content:"";position:absolute;top:-5px;left:0;width:9px;height:9px;border-radius:50%;background:var(--paper);border:1px solid var(--ink)}
+.steps li.done::before{background:var(--ink)}
+.steps li.now::before{background:var(--beam);border-color:var(--beam);box-shadow:0 0 0 5px rgba(142,197,255,.18)}
+.steps li.mars::before{border-color:var(--ember)}
+.steps .lab{color:var(--mute-l)}
+.steps li.now .lab{color:var(--beam)}.steps li.mars .lab{color:var(--ember)}
+.steps p{margin-top:8px;font-size:17px;letter-spacing:-.02em}
+@media(max-width:960px){.figs{grid-template-columns:minmax(0,1fr)}.fig,.fig+.fig{border-right:0;border-bottom:1px solid var(--line-l);padding:24px 0}.steps{grid-template-columns:minmax(0,1fr);border-top:0;border-left:1px solid var(--line-l);padding-left:20px}.steps li{padding:0 0 20px}.steps li::before{left:-25px;top:6px}}
+</style>
+<section class="light pad stars" id="model"><div class="wrap del">
+  <div class="lab"><t-zh>任務目標</t-zh><t-en>Objectives</t-en></div>
+  <h2><t-zh><span class="ph">一個人，</span><span class="ph">指揮數十個無人現場。</span></t-zh><t-en>One operator. Dozens of uncrewed sites.</t-en></h2>
+  <div class="figs">
+    <div class="fig reveal"><b>1:30</b><p><t-zh>一位值守員指揮的現場數（目標）</t-zh><t-en>Sites per operator (target)</t-en></p></div>
+    <div class="fig reveal"><b>&lt;3%</b><p><t-zh>需要人判斷的事件比例（目標）</t-zh><t-en>Events needing a human (target)</t-en></p></div>
+    <div class="fig reveal"><b>100%</b><p><t-zh>每個決策都有紀錄、可追溯</t-zh><t-en>Every decision logged and traceable</t-en></p></div>
+  </div>
+  <ol class="steps">
+    <li class="done"><span class="lab"><t-zh>已完成</t-zh><t-en>Done</t-en></span><p><t-zh>概念與架構</t-zh><t-en>Concept &amp; architecture</t-en></p></li>
+    <li class="now"><span class="lab"><t-zh>進行中</t-zh><t-en>Now</t-en></span><p><t-zh>第一版：無人站點 AI 值守</t-zh><t-en>v1: Unmanned-site AI watch</t-en></p></li>
+    <li><span class="lab"><t-zh>階段 1</t-zh><t-en>Stage 1</t-en></span><p><t-zh>機房與基地台試點</t-zh><t-en>Server-room &amp; cell-site pilots</t-en></p></li>
+    <li><span class="lab"><t-zh>階段 2</t-zh><t-en>Stage 2</t-en></span><p><t-zh>無人基礎設施</t-zh><t-en>Uncrewed infrastructure</t-en></p></li>
+    <li><span class="lab"><t-zh>階段 3</t-zh><t-en>Stage 3</t-en></span><p><t-zh>軌道資料中心</t-zh><t-en>Orbital datacenters</t-en></p></li>
+    <li class="mars"><span class="lab"><t-zh>終點</t-zh><t-en>Destination</t-en></span><p><t-zh>月面與火星</t-zh><t-en>Moon &amp; Mars</t-en></p></li>
+  </ol>
+</div></section>
+
+<!-- ───────── JOIN ───────── -->
+<style>
+.join{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,112px)}
+.join h2{font-size:clamp(34px,4.6vw,68px);font-weight:300;margin:16px 0 20px}
+.join .side p{color:#b4b7bc;max-width:28em;margin-bottom:12px}
+.join .side p.src{margin-top:28px}
+form{display:grid;gap:16px;align-content:start}
+label{display:grid;gap:8px;font:500 12px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute-l)}
+input,select,textarea{font:400 16px/1.4 var(--sans);color:var(--ink);background:transparent;border:0;border-bottom:1px solid #3a3e45;border-radius:0;padding:10px 0;min-height:44px;letter-spacing:0;text-transform:none}
+input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:none}
+select option{background:var(--dark2);color:#f1f0ec}
+.sent{font-size:14px;color:var(--mute-l);min-height:1.6em}
+@media(max-width:860px){.join{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="light pad stars" id="join"><div class="wrap join">
+  <div class="side">
+    <div class="lab"><t-zh>一起打造</t-zh><t-en>Build with us</t-en></div>
+    <h2><t-zh><span class="ph">一起把指揮中心</span><br><span class="ph">帶上軌道。</span></t-zh><t-en>Help us take<br>Mission Control to orbit.</t-en></h2>
+    <p><t-zh>投資人、機房與電信營運者、太空產業夥伴，歡迎聯絡。</t-zh><t-en>Investors, data-center and telecom operators, space partners: get in touch.</t-en></p>
+    <p class="src"><t-zh>Argus 是無人設施的遠端營運系統，不是保全公司；取得許可前，不對外承接任何保全業務。</t-zh><t-en>Argus is remote operations software for unmanned infrastructure, not a security company; it takes on no security business without a license.</t-en></p>
+  </div>
+  <form id="form">
+    <label for="fRole"><span><t-zh>你是</t-zh><t-en>You are</t-en></span>
+      <select id="fRole"><option data-zh="投資人" data-en="Investor"></option><option data-zh="機房與電信營運者" data-en="Data-center &amp; telecom operator"></option><option data-zh="基礎設施營運者" data-en="Infrastructure operator"></option><option data-zh="太空產業" data-en="Space industry"></option><option data-zh="保全業者" data-en="Security firm"></option><option data-zh="想加入團隊" data-en="Want to join"></option><option data-zh="其他" data-en="Other"></option></select></label>
+    <label for="fName"><span><t-zh>姓名或公司</t-zh><t-en>Name or company</t-en></span><input id="fName" required autocomplete="organization"></label>
+    <label for="fMail"><span><t-zh>Email 或 LINE ID</t-zh><t-en>Email or LINE ID</t-en></span><input id="fMail" required></label>
+    <button class="btn ink" type="submit" style="justify-self:start;margin-top:8px"><t-zh>送出</t-zh><t-en>Send</t-en> →</button>
+    <div class="sent" id="sent" aria-live="polite"></div>
+  </form>
+</div></section>
+
+<!-- ───────── FOOTER ───────── -->
+<style>
+footer{position:relative;overflow:hidden;padding:clamp(96px,14vw,200px) max(3.5vw,20px) 28px;border-top:1px solid var(--line-d)}
+footer .end{position:relative;z-index:1;font:300 clamp(64px,13vw,220px)/.92 var(--sans);letter-spacing:-.06em}
+footer .end em{font-style:normal;color:var(--ember)}
+footer .fplanet{position:absolute;right:-8vw;top:6%;width:min(44vw,560px);aspect-ratio:1;border-radius:50%;opacity:.8;background:#1a0d08 url(assets/nasa-mars.jpg) center/106%;box-shadow:inset -120px -60px 140px rgba(0,0,0,.95)}
+footer .bar{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 32px;margin-top:clamp(48px,7vw,96px);padding-top:20px;border-top:1px solid var(--line-d);color:var(--mute-d)}
+</style>
+<footer class="dark stars">
+  <div class="fplanet" aria-hidden="true"></div>
+  <div class="end"><t-zh>直到<br><em>火星。</em></t-zh><t-en>All the way<br>to <em>Mars.</em></t-en></div>
+  <div class="bar lab"><span>Argus 阿格斯 · <t-zh>所有無人之地的 Mission Control</t-zh><t-en>Mission Control for every place without people</t-en></span><span><t-zh>影像：NASA（ISS072-E-435710、ISS066-E-24707、iss056e201248）、NASA/JPL/USGS（PIA00003 火星），NASA 未背書 Argus；軌道設施遙測為示意</t-zh><t-en>Images: NASA (ISS072-E-435710, ISS066-E-24707, iss056e201248), NASA/JPL/USGS (PIA00003, Mars); no NASA endorsement implied. Orbital telemetry is illustrative.</t-en></span><span>© 2026 Argus</span></div>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pad=(n,l=2)=>String(n).padStart(l,'0');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ── 語言 ── */
+let lang=localStorage.getItem('argus-lang')||(navigator.language.startsWith('zh')?'zh':'en');
+const L=(zh,en)=>lang==='en'?en:zh;
+const T=p=>Array.isArray(p)?L(p[0],p[1]):p;
+const hooks=[];
+function applyLang(){document.documentElement.lang=lang==='en'?'en':'zh-Hant';$('lang').textContent=lang==='en'?'中文':'EN';document.title=L('Argus 阿格斯 · 從地球到火星的 Mission Control','Argus · Mission Control from Earth to Mars');document.querySelectorAll('option[data-zh]').forEach(o=>o.textContent=L(o.dataset.zh,o.dataset.en));hooks.forEach(f=>f())}
+$('lang').addEventListener('click',()=>{lang=lang==='en'?'zh':'en';localStorage.setItem('argus-lang',lang);applyLang()});
+
+/* ── 導覽列：離開首頁後變實底 ── */
+const nav=$('nav');const onScroll=()=>nav.classList.toggle('solid',scrollY>$('top').offsetHeight-80);addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+/* ── 進場動畫 ── */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* ── Demo：Mission Control ── */
+const SITES=[
+ {id:'c',name:['基地台 TW-0417','Cell site TW-0417'],sub:['現在 · 機房外圍 CAM-03','Now · Perimeter CAM-03'],cam:'CAM-03',kind:'ground'},
+ {id:'o',name:['LEO-01 軌道資料中心','LEO-01 Orbital datacenter'],sub:['未來 · 熱影像 RACK-C','Future · Thermal RACK-C'],cam:'RACK-C',kind:'orbit'},
+ {id:'m',name:['ARES-1 火星前哨','ARES-1 Mars outpost'],sub:['未來 · 太陽能陣列 A','Future · Solar array A'],cam:'ARRAY-A',kind:'mars'}];
+const S={led:{on:false},burstN:0,units:[],site:'c',panels:[],zone:{x:.34,y:.42,w:.4,h:.48},objs:[],events:[],tot:0,auto:0,hand:0,done:0,clock:new Date(2026,11,10,1,47).getTime(),racks:[],nid:1,hint:'draw'};
+const cam=$('cam'),cx2=cam.getContext('2d'),scr=$('screen');
+const cur=()=>SITES.find(s=>s.id===S.site);
+const HINTS={mars:['火星延遲太長，AI 先自主處置，再由值守員確認','Delay is too long: AI acts first, an operator confirms'],draw:['拖曳畫面框出警戒區','Drag to draw a watch zone'],orbit:['AI 監看機櫃溫度，超過門檻才通報','AI watches rack temperature and only alerts past the threshold'],drag:['放開即生效，AI 只看框內','Release to apply; AI only watches inside'],set:['警戒區已更新','Watch zone updated'],reset:['警戒區已重設','Watch zone reset']};
+function hint(k){S.hint=k;$('hint').textContent=T(HINTS[k])}
+function renderSites(){$('sites').innerHTML=`<h3>${L('現場','Sites')}</h3>`+SITES.map(s=>{const hot=S.events.some(e=>e.site===s.id&&!e.res&&e.alert);return`<button class="site ${s.id===S.site?'on':''} ${s.kind!=='ground'?'future':''}" data-s="${s.id}"><i class="dot ${hot?'hot':''}"></i><b>${esc(T(s.name))}</b><span>${esc(T(s.sub))}</span></button>`}).join('')}
+$('sites').addEventListener('click',e=>{const b=e.target.closest('.site');if(!b)return;S.site=b.dataset.s;S.objs=[];hint(cur().kind==='ground'?'draw':cur().kind);renderSites()});
+const simT=()=>{const d=new Date(S.clock);return pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())};
+const TYPES=[{k:'cat',w:3,label:['貓','Cat'],sp:.06},{k:'leaf',w:3,label:['落葉','Leaf'],sp:.09},{k:'light',w:2,label:['車燈反光','Headlight glare'],sp:.25},{k:'car',w:1.5,label:['車輛','Vehicle'],sp:.12},{k:'person',w:1,label:['人','Person'],sp:.045}];
+function spawn(force){if(cur().kind!=='ground')return;let k;if(force)k=TYPES[4];else{let r=Math.random()*TYPES.reduce((a,b)=>a+b.w,0);k=TYPES.find(t=>(r-=t.w)<0)}const dir=Math.random()<.5?1:-1;const y=k.k==='leaf'?.2+Math.random()*.7:.55+Math.random()*.35;S.objs.push({t:k,x:dir>0?-.08:1.08,y,dir,sp:k.sp*(.7+Math.random()*.6),seen:false,id:S.nid++,conf:(86+Math.random()*13).toFixed(0)});S.tot++}
+const FEAT=[[['深色上衣','Dark top'],['淺色上衣','Light top'],['紅色外套','Red jacket']],[['身高約 165–175 cm','Approx. 165–175 cm'],['身高約 175–185 cm','Approx. 175–185 cm']],[['由東側圍籬進入','Entered via east fence'],['由北側大門進入','Entered via north gate']],[['背包','Backpack'],['無攜帶物','Nothing carried'],['手提袋','Hand bag']]];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function mkFeat(){const m=1+Math.floor(Math.random()*4),sec=Math.floor(Math.random()*60);return[...FEAT.map(pick),[`停留 ${m} 分 ${pad(sec)} 秒`,`Dwell ${m}m ${pad(sec)}s`]]}
+function ledAlarm(){if(cur().kind!=='ground'||S.led.on)return;S.led.on=true;S.tot++;S.hand++;addEvent({alert:true,led:true,acts:[],desc:['機櫃 B 的 UPS 告警燈亮起（紅燈閃爍）','UPS alarm light on cabinet B (flashing red)']})}
+function inZone(o){const z=S.zone;return o.x>z.x&&o.x<z.x+z.w&&o.y>z.y&&o.y<z.y+z.h}
+function addEvent(e){S.events.unshift(Object.assign({id:S.nid++,time:simT(),site:S.site,res:null},e));renderList();renderSites();stats()}
+function stats(){$('sT').textContent=S.tot;$('sA').textContent=S.auto;$('sH').textContent=S.hand;$('sC').textContent=S.done}
+const ACTS={led:[['restart',['遠端重啟 UPS','Restart UPS remotely']],['failover',['切換備援電源','Fail over power']],['crew',['派維運人員','Dispatch field crew']],['false',['標為誤報','False alarm']],['close',['結案','Close case']]],ground:[['speak',['現場廣播','Broadcast']],['talk',['雙向通話','Two-way talk']],['siren',['啟動警報','Sound alarm']],['drone',['派無人機','Send drone']],['dog',['派巡檢機器人','Send inspection robot']],['police',['通報警方','Notify police']],['false',['標為誤報','False alarm']],['close',['結案','Close case']]],orbit:[['shed',['降載','Shed load']],['fail',['切換備援','Fail over']],['bot',['派巡檢機器人','Send robot']],['false',['標為誤報','Mark false alarm']]],mars:[['ack',['確認處置','Confirm']],['rover',['派清潔機器人','Send cleaning rover']],['false',['標為誤報','Mark false alarm']]]};
+const DONE={restart:['已遠端重啟 UPS，告警燈恢復綠燈','UPS restarted remotely; light back to green'],failover:['已切換備援電源，負載正常','Failed over to backup power; load nominal'],crew:['已派維運人員前往，預計 40 分鐘到場','Field crew dispatched; ETA 40 min'],talk:['已接通現場對講，值守員與對象對話中','Two-way talk open with the subject'],siren:['警報聲與閃燈已啟動','Siren and strobes on'],drone:['無人機 DRONE-01 已起飛，空中追蹤中','DRONE-01 airborne, tracking from above'],dog:['巡檢機器人 K9-01 前往現場','Inspection robot K9-01 en route'],close:['已結案，影像與特徵紀錄封存','Case closed; footage and features archived'],speak:['已廣播警告','Warning broadcast'],police:['位置、截圖與特徵已整理好，值守員確認後送交警方','Location, snapshot and features packaged; sent to police after operator confirmation'],guard:['已通知合作保全業者派員','Partner security firm dispatched'],false:['已標為誤報，回饋給模型','Marked false; fed back to model'],shed:['已降載 40%，溫度回落','Load shed 40%; temperature falling'],fail:['已切換至備援機櫃','Failed over to standby rack'],bot:['巡檢機器人前往檢查','Inspection robot en route'],ack:['已確認，紀錄回傳地球','Confirmed; logged back to Earth'],rover:['清潔機器人前往陣列','Cleaning rover dispatched to array']};
+function renderList(){const Ls=S.events.filter(e=>e.alert).slice(0,30);if(!Ls.some(e=>e.id===S.open&&!e.res)){const u=Ls.find(e=>!e.res);if(u)S.open=u.id}const openId=S.open;$('list').innerHTML=Ls.length?Ls.map(e=>{const s=SITES.find(x=>x.id===e.site);const multi=s.kind==='ground';
+ const feat=e.feat?`<div class="feat"><span class="lab">${L('人員外觀紀錄（AI，不含人臉）','Appearance log (AI, no faces)')}</span>${e.feat.map(f=>`<i>${esc(T(f))}</i>`).join('')}</div>`:'';
+ const did=(e.acts||[]).map(k=>`<div class="done">✓ ${esc(T(DONE[k]))}</div>`).join('');
+ const btns=e.res?(multi?'':`<div class="done">✓ ${esc(T(DONE[e.res]))}</div>`):`<div class="acts">${ACTS[e.led?'led':s.kind].filter(([k])=>!(e.acts||[]).includes(k)).map(([k,l])=>`<button class="${k==='close'||(!multi&&k===ACTS[s.kind][0][0])?'':'ghost'}" data-e="${e.id}" data-a="${k}">${esc(T(l))}</button>`).join('')}</div>`;
+ const open=e.id===openId;return`<div class="ev ${e.res?'':'alert'} ${open?'open':'shut'}" data-open="${e.id}"><div class="top"><span>${esc(e.time)}</span><span>${esc(T(s.name))}</span></div><b>${esc(T(e.desc))}</b>${open?feat+did+btns:`<span class="more">${e.res?'✓ '+L('已處理','Handled'):L('點開處理 →','Open →')}</span>`}</div>`}).join(''):`<div class="empty">${L('目前一切安靜。AI 正在看。','All quiet. The AI is watching.')}</div>`}
+$('list').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b){const c=e.target.closest('.ev.shut');if(c){S.open=+c.dataset.open;renderList()}return}const ev=S.events.find(x=>x.id==b.dataset.e);if(!ev||ev.res)return;const k=b.dataset.a,site=SITES.find(x=>x.id===ev.site);
+ if(site.kind==='ground'){if(k==='close'||k==='false'){ev.res=k;ev.acts.push(k);S.done++;if(ev.led)S.led.on=false}else{ev.acts.push(k);if(k==='drone'||k==='dog')dispatch(k,ev);if(ev.led&&(k==='restart'||k==='failover'))S.led.on=false}}else{ev.res=k;S.done++}
+ renderList();renderSites();stats()});
+function dispatch(k,ev){const tx=ev.px??(S.zone.x+S.zone.w/2),ty=ev.py??(S.zone.y+S.zone.h/2);S.units=S.units.filter(u=>u.k!==k);S.units.push(k==='drone'?{k,x:.96,y:.06,tx,ty:ty-.12,sp:.28}:{k,x:.03,y:.94,tx:tx-.04,ty:Math.max(.6,ty),sp:.12})}
+function marsDrop(){const i=Math.floor(Math.random()*48),v=(42+Math.random()*16).toFixed(0);S.panels[i]=+v;S.tot++;const n='P-'+pad(i+1);if(!S.events.some(e=>e.panel===n&&!e.res)){S.hand++;addEvent({alert:true,panel:n,desc:[`太陽能板 ${n} 輸出降至 ${v}%（沙塵）· 已自主切換備援電源，待確認`,`Panel ${n} output down to ${v}% (dust) · switched to backup power, awaiting confirmation`]})}}
+const rackDesc=(n,v)=>[`機櫃 ${n} 溫度 ${v}°C，超過門檻`,`Rack ${n} at ${v}°C, over threshold`];
+function step(dt){S.clock+=dt*8000;
+ if(cur().kind==='mars'){if(!S.panels.length)S.panels=Array.from({length:48},()=>88+Math.random()*8);S.panels=S.panels.map(v=>v+(92-v)*.015+(Math.random()-.5)*.4);if(Math.random()<dt*.14)marsDrop();return}
+ if(cur().kind==='orbit'){if(!S.racks.length)S.racks=Array.from({length:48},()=>22+Math.random()*6);S.racks=S.racks.map(v=>v+(25-v)*.02+(Math.random()-.5)*.3);if(Math.random()<dt*.18){const i=Math.floor(Math.random()*48);S.racks[i]=42+Math.random()*8;S.tot++;const name='C-'+pad(i+1);if(!S.events.some(e=>e.rack===name&&!e.res)){S.hand++;addEvent({alert:true,rack:name,desc:rackDesc(name,S.racks[i].toFixed(1))})}}return}
+ if(Math.random()<dt*.4)spawn();
+ if(Math.random()<dt*.025)ledAlarm();
+ for(const o of S.objs){o.x+=o.dir*o.sp*dt;if(!o.seen&&inZone(o)){o.seen=true;if(o.t.k==='person'){S.hand++;addEvent({alert:true,feat:mkFeat(),acts:[],px:o.x,py:o.y,desc:[`警戒區內偵測到人員（信心 ${o.conf}%）`,`Person detected in watch zone (${o.conf}% confidence)`]})}else if(o.t.k==='car'){S.auto++;addEvent({alert:false,desc:['車輛進入，已記錄','Vehicle entered; logged']})}else{S.auto++;addEvent({alert:false,desc:[o.t.label[0]+'，自動排除',o.t.label[1]+'; auto-cleared']})}}}
+ for(const u of S.units){const dx=u.tx-u.x,dy=u.ty-u.y,d=Math.hypot(dx,dy);if(d>.005){const m=Math.min(d,u.sp*dt);u.x+=dx/d*m;u.y+=dy/d*m}else u.arr=true}
+ S.objs=S.objs.filter(o=>o.x>-.12&&o.x<1.12);stats()}
+function drawCam(){const W=scr.clientWidth,H=scr.clientHeight,dpr=devicePixelRatio||1;if(cam.width!==Math.round(W*dpr)||cam.height!==Math.round(H*dpr)){cam.width=W*dpr;cam.height=H*dpr}const c=cx2;c.setTransform(dpr,0,0,dpr,0,0);
+ if(cur().kind==='mars'){c.fillStyle='#0d0605';c.fillRect(0,0,W,H);if(!S.panels.length)S.panels=Array.from({length:48},()=>88+Math.random()*8);const cols=8,rows=6,gw=(W-40)/cols,gh=(H-70)/rows;S.panels.forEach((v,i)=>{const x=20+(i%cols)*gw,y=40+Math.floor(i/cols)*gh,n=Math.min(1,Math.max(0,(v-40)/56));c.fillStyle=`hsl(${8+n*22},${50+n*20}%,${12+n*22}%)`;c.fillRect(x+3,y+3,gw-6,gh-6);if(v<65){c.strokeStyle='#ff5533';c.lineWidth=2;c.strokeRect(x+1,y+1,gw-2,gh-2)}c.fillStyle='rgba(241,240,236,.75)';c.font='12px JetBrains Mono, monospace';if(gw>54)c.fillText('P-'+pad(i+1)+' '+v.toFixed(0)+'%',x+8,y+20)});c.fillStyle='#ff8a5c';c.font='13px JetBrains Mono, monospace';c.fillText('ARES-1 · SOLAR ARRAY A · SOL 0412 · '+simT(),12,18);c.fillStyle='#8ec5ff';c.fillText(L('單程訊號延遲 12 分 41 秒','ONE-WAY SIGNAL DELAY 12m 41s'),12,34);return}
+ if(cur().kind==='orbit'){c.fillStyle='#07090c';c.fillRect(0,0,W,H);const cols=8,rows=6,gw=(W-40)/cols,gh=(H-60)/rows;S.racks.forEach((v,i)=>{const x=20+(i%cols)*gw,y=30+Math.floor(i/cols)*gh,n=Math.min(1,Math.max(0,(v-20)/28));c.fillStyle=`hsl(${210-n*200},${40+n*50}%,${18+n*32}%)`;c.fillRect(x+3,y+3,gw-6,gh-6);if(v>38){c.strokeStyle='#ff5533';c.lineWidth=2;c.strokeRect(x+1,y+1,gw-2,gh-2)}c.fillStyle='rgba(241,240,236,.75)';c.font='12px JetBrains Mono, monospace';if(gw>54)c.fillText('C-'+pad(i+1)+' '+v.toFixed(0)+'°',x+8,y+20)});c.fillStyle='#8ec5ff';c.font='13px JetBrains Mono, monospace';c.fillText('LEO-01 · RACK HALL C · THERMAL · '+simT(),12,18);return}
+ const gr=c.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#0f1513');gr.addColorStop(.45,'#131c18');gr.addColorStop(1,'#1c2622');c.fillStyle=gr;c.fillRect(0,0,W,H);
+ c.fillStyle='#0a0f0d';c.fillRect(0,H*.08,W*.28,H*.38);c.fillRect(W*.7,H*.14,W*.3,H*.32);c.fillStyle='#24302b';for(let i=0;i<5;i++)c.fillRect(W*.73+i*W*.05,H*.2,W*.025,H*.04);
+ c.strokeStyle='#26332d';c.lineWidth=1;for(let i=-6;i<=6;i++){c.beginPath();c.moveTo(W/2+i*W*.03,H*.46);c.lineTo(W/2+i*W*.16,H);c.stroke()}
+ c.fillStyle='#2e3b35';c.fillRect(W*.5-2,H*.12,4,H*.34);const lg=c.createRadialGradient(W*.5,H*.14,2,W*.5,H*.5,H*.5);lg.addColorStop(0,'rgba(220,240,225,.18)');lg.addColorStop(1,'rgba(220,240,225,0)');c.fillStyle=lg;c.fillRect(0,0,W,H);
+ const z=S.zone;c.fillStyle='rgba(255,85,51,.08)';c.fillRect(z.x*W,z.y*H,z.w*W,z.h*H);c.strokeStyle='#ff5533';c.setLineDash([6,4]);c.lineWidth=1.5;c.strokeRect(z.x*W,z.y*H,z.w*W,z.h*H);c.setLineDash([]);c.fillStyle='#ff5533';c.font='12px JetBrains Mono, monospace';c.fillText(L('警戒區 ZONE-A','WATCH ZONE A'),z.x*W+6,z.y*H+16);
+ for(const o of S.objs){const x=o.x*W,y=o.y*H,s=H/380;let bw=16,bh=16;c.fillStyle='#c9d6cf';const k=o.t.k;
+  if(k==='person'){bw=18*s;bh=48*s;c.beginPath();c.arc(x,y-bh+6*s,6*s,0,7);c.fill();c.fillRect(x-6*s,y-bh+13*s,12*s,22*s);c.fillRect(x-5*s,y-bh+35*s,4*s,13*s);c.fillRect(x+1*s,y-bh+35*s,4*s,13*s)}
+  else if(k==='car'){bw=70*s;bh=26*s;c.fillRect(x-bw/2,y-bh*.6,bw,bh*.6);c.fillRect(x-bw*.28,y-bh,bw*.5,bh*.45);c.fillStyle='#fff6d0';c.fillRect(o.dir>0?x+bw/2-4:x-bw/2,y-bh*.5,4,4)}
+  else if(k==='cat'){bw=22*s;bh=12*s;c.fillRect(x-9*s,y-8*s,18*s,8*s);c.beginPath();c.arc(x+o.dir*10*s,y-9*s,4*s,0,7);c.fill()}
+  else if(k==='leaf'){bw=10;bh=10;c.save();c.translate(x,y-5);c.rotate(o.x*20);c.fillRect(-4,-2,8,4);c.restore()}
+  else{bw=40*s;bh=10*s;const lg2=c.createRadialGradient(x,y-4,1,x,y-4,24*s);lg2.addColorStop(0,'rgba(255,246,210,.6)');lg2.addColorStop(1,'rgba(255,246,210,0)');c.fillStyle=lg2;c.fillRect(x-24*s,y-28*s,48*s,48*s)}
+  const hot=k==='person'&&inZone(o),col=hot?'#ff5533':(o.seen||inZone(o))?'#8ec5ff':'rgba(142,197,255,.4)';c.strokeStyle=col;c.lineWidth=1.2;c.strokeRect(x-bw/2-4,y-bh-4,bw+8,bh+8);c.fillStyle=col;c.font='12px JetBrains Mono, monospace';c.fillText(T(o.t.label)+' '+o.conf+'%',x-bw/2-4,y-bh-8)}
+ {const cx=W*.79,cy=H*.3,cw=W*.07,ch=H*.2,t=performance.now()/1000,on=S.led.on;c.fillStyle='#1b2120';c.fillRect(cx,cy,cw,ch);c.strokeStyle='#3a4643';c.lineWidth=1;c.strokeRect(cx,cy,cw,ch);for(let i=1;i<6;i++){c.fillStyle='#252d2b';c.fillRect(cx+4,cy+i*ch/6,cw-8,2)}
+  [[.25,'#6fcf97'],[.5,on?(Math.sin(t*8)>0?'#ff5533':'#5a1d12'):'#6fcf97'],[.75,'#6fcf97']].forEach(([f,col])=>{c.fillStyle=col;c.beginPath();c.arc(cx+cw*f,cy+ch*.1,3,0,7);c.fill()});
+  c.font='11px JetBrains Mono, monospace';if(on){c.strokeStyle='#ff5533';c.lineWidth=1.5;c.strokeRect(cx-6,cy-6,cw+12,ch+12);c.fillStyle='#ff5533';c.fillText(L('UPS 告警燈 · 紅燈','UPS ALARM · RED'),cx-6,cy-12)}else{c.fillStyle='rgba(142,197,255,.55)';c.fillText(L('機櫃 B · 告警燈正常','CABINET B · NOMINAL'),cx-6,cy-12)}}
+ for(const u of S.units){const x=u.x*W,y=u.y*H,t=performance.now()/1000;c.save();
+  if(u.k==='drone'){if(u.arr){const sp=c.createRadialGradient(x,y+H*.12,2,x,y+H*.12,46);sp.addColorStop(0,'rgba(200,225,255,.35)');sp.addColorStop(1,'rgba(200,225,255,0)');c.fillStyle=sp;c.beginPath();c.moveTo(x-6,y);c.lineTo(x-46,y+H*.12+10);c.lineTo(x+46,y+H*.12+10);c.lineTo(x+6,y);c.fill()}
+   c.strokeStyle='#e6efe9';c.lineWidth=2;c.beginPath();c.moveTo(x-11,y-11);c.lineTo(x+11,y+11);c.moveTo(x+11,y-11);c.lineTo(x-11,y+11);c.stroke();c.strokeStyle='rgba(142,197,255,.8)';c.lineWidth=1;[[-11,-11],[11,-11],[-11,11],[11,11]].forEach(([a,b])=>{c.beginPath();c.ellipse(x+a,y+b,6,6*Math.abs(Math.sin(t*20)),0,0,7);c.stroke()});c.fillStyle='#ff5533';c.fillRect(x-2,y-2,4,4);c.fillStyle='#8ec5ff';c.font='11px JetBrains Mono, monospace';c.fillText('DRONE-01',x+16,y-12)}
+  else{const s2=H/380,step=Math.sin(t*14)*3*s2*(u.arr?0:1);c.fillStyle='#d9dde2';c.fillRect(x-14*s2,y-16*s2,28*s2,9*s2);c.fillRect(x+12*s2,y-21*s2,9*s2,7*s2);c.strokeStyle='#d9dde2';c.lineWidth=2;c.beginPath();c.moveTo(x-11*s2,y-7*s2);c.lineTo(x-11*s2+step,y);c.moveTo(x-5*s2,y-7*s2);c.lineTo(x-5*s2-step,y);c.moveTo(x+6*s2,y-7*s2);c.lineTo(x+6*s2+step,y);c.moveTo(x+11*s2,y-7*s2);c.lineTo(x+11*s2-step,y);c.stroke();c.fillStyle='#8ec5ff';c.fillRect(x+17*s2,y-19*s2,3,3);c.font='11px JetBrains Mono, monospace';c.fillText('K9-01',x-14*s2,y-22*s2)}
+  c.restore()}
+ c.fillStyle='rgba(255,255,255,.03)';for(let y=0;y<H;y+=3)c.fillRect(0,y,W,1);
+ c.fillStyle='#e6efe9';c.font='13px JetBrains Mono, monospace';c.fillText(cur().cam+' · '+simT()+' · REC',12,20);c.fillStyle='#ff5533';c.beginPath();c.arc(W-18,16,5,0,7);c.fill()}
+let last=performance.now();function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;step(dt);drawCam();requestAnimationFrame(loop)}
+for(let i=0;i<14;i++){S.tot++;S.auto++;S.events.push({id:S.nid++,time:'01:'+pad(10+i*2)+':'+pad(i*7%60),site:'c',alert:false,desc:['自動排除','Auto-cleared'],res:null})}
+S.racks=Array.from({length:48},()=>22+Math.random()*6);
+S.events.unshift({id:S.nid++,time:'01:44:12',site:'c',alert:true,feat:mkFeat(),acts:[],px:.86,py:.72,desc:['圍籬外側偵測到人員徘徊（信心 93%）','Person loitering outside the fence (93% confidence)'],res:null});S.tot++;S.hand++;
+let drag=null;function pt(e){const r=scr.getBoundingClientRect();return[Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))]}
+scr.addEventListener('pointerdown',e=>{if(cur().kind!=='ground')return;drag=pt(e);scr.setPointerCapture(e.pointerId)});
+scr.addEventListener('pointermove',e=>{if(!drag)return;const[x,y]=pt(e);const w=Math.abs(x-drag[0]),h=Math.abs(y-drag[1]);if(w>.03&&h>.03){S.zone={x:Math.min(x,drag[0]),y:Math.min(y,drag[1]),w,h};hint('drag')}});
+scr.addEventListener('pointerup',()=>{if(drag){drag=null;hint('set')}});
+$('reset').addEventListener('click',()=>{S.zone={x:.34,y:.42,w:.4,h:.48};hint('reset')});
+$('burst').addEventListener('click',()=>{if(cur().kind==='mars'){marsDrop();return}if(cur().kind==='orbit'){const i=Math.floor(Math.random()*48);S.racks[i]=47;S.tot++;S.hand++;addEvent({alert:true,rack:'C-'+pad(i+1),desc:rackDesc('C-'+pad(i+1),'47.0')})}else if(S.burstN++%2)ledAlarm();else spawn(true)});
+let repShown=false;
+function makeReport(){const by={};S.events.forEach(e=>{(by[e.site]??=[]).push(e)});const lines=[L('Argus 任務報告 · 模擬資料','Argus mission report · simulated data'),L('任務時段','Window')+` 01:00 – ${simT()}`,``,L(`偵測 ${S.tot} 件｜AI 自動排除 ${S.auto} 件｜交給值守員 ${S.hand} 件｜已處置 ${S.done} 件`,`Detected ${S.tot} | AI cleared ${S.auto} | To operator ${S.hand} | Resolved ${S.done}`),``];
+ SITES.forEach(s=>{const Ls=(by[s.id]||[]).filter(e=>e.alert);lines.push(`■ ${T(s.name)}`);if(!Ls.length)lines.push('  '+L('無需人判斷的事件','No events needed a human'));Ls.slice().reverse().forEach(e=>lines.push(`  ${e.time}  ${T(e.desc)}`+(e.feat?`\n            ${e.feat.map(f=>T(f)).join(' · ')}`:'')+((e.acts&&e.acts.length)?e.acts.map(k=>`\n            → ${T(DONE[k])}`).join(''):`\n            → ${e.res?T(DONE[e.res]):L('尚未處置，交接給下一位值守員','Unresolved; handed to next operator')}`)));lines.push('')});
+ lines.push(L('所有決策與紀錄已封存，可追溯。','All decisions and logs archived and traceable.'));$('rep').textContent=lines.join('\n')}
+$('mkrep').addEventListener('click',()=>{makeReport();repShown=true;$('report').hidden=false;$('copy').textContent=L('複製報告','Copy report');$('report').scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'})});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('rep').textContent);$('copy').textContent=L('已複製','Copied')}catch(e){$('copy').textContent=L('請手動選取複製','Select and copy manually')}});
+$('form').addEventListener('submit',e=>{e.preventDefault();$('sent').textContent=L('這個表單還沒接上後台，資料沒有送出。','This form is not connected yet; nothing was sent.')});
+hooks.push(()=>{renderSites();renderList();hint(S.hint||'draw');if(repShown){makeReport();$('copy').textContent=L('複製報告','Copy report')}if($('sent').textContent)$('sent').textContent=L('這個表單還沒接上後台，資料沒有送出。','This form is not connected yet; nothing was sent.')});
+applyLang();stats();requestAnimationFrame(loop);
+}
+</script>
+<style>
+/* ── 字體系統：以 TerraFirma 為主（細體大字、等寬小標、大量留白），SpaceX 只取滿版影像與細框按鈕 ── */
+html body h1,html body h2,html body .mission .big{font-family:var(--sans);font-weight:300;letter-spacing:-.035em;line-height:1.08;text-transform:none}
+html body .hero h1{font-size:clamp(40px,6vw,92px)}
+html body .route h2{font-size:clamp(38px,5.4vw,84px)}
+html body .start h2,html body .odc h2,html body .mars-s h2{font-size:clamp(32px,3.8vw,60px)}
+html body .fleet h2,html body .vhead h2,html body .sys h2,html body .demo h2,html body .del h2,html body .join h2{font-size:clamp(30px,4vw,58px)}
+html body .mission .big{font-size:clamp(28px,3.8vw,54px);line-height:1.18}
+html body .flow h3,html body .rh h3,html body .stop h3{font-family:var(--sans);font-weight:400;letter-spacing:-.02em;text-transform:none}
+html body .flow b,html body .mars-s .big b{font-family:var(--sans);font-weight:300;letter-spacing:-.05em}
+/* 中文標題只在詞組之間換行，不會把詞切斷 */
+.ph{display:inline-block}
+/* 按鈕：細框、直角、等寬字；滑過反白 */
+.btn{border-radius:2px;transition:background .25s,color .25s,border-color .25s}
+.btn.ghost{background:transparent;border-color:rgba(240,240,250,.28);backdrop-filter:none}
+.btn.ghost:hover{background:#f1f0ec;color:#0a0b0d;border-color:#f1f0ec}
+.btn.fill:hover{background:transparent;color:#f1f0ec}
+.links{display:flex;gap:clamp(14px,1.8vw,26px)}
+.links a{font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#c9ccd0;text-decoration:none;padding:6px 0;border-bottom:1px solid transparent;transition:color .2s,border-color .2s}
+.links a:hover{color:#f1f0ec;border-color:#f1f0ec}
+.status{display:inline-flex;align-items:center;gap:10px;min-height:40px;padding:0 14px;border:1px solid rgba(240,240,250,.2);border-radius:2px;font:500 11px/1 var(--mono);letter-spacing:.08em;color:#c9ccd0;white-space:nowrap}
+.status i{width:6px;height:6px;border-radius:50%;background:var(--ember);animation:pulse 2.4s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.status i{animation:none}}
+@media(max-width:1180px){.status{display:none}}
+@media(max-width:900px){.links{display:none}.nav{grid-template-columns:auto 1fr}.nav .logo{justify-self:start}}
+.mars-s .big{flex-wrap:wrap}
+/* 火星段落：星球放大，出血到畫面右邊 */
+@media(min-width:961px){.mars-s .planet{max-width:none;width:118%;margin-right:-22%}}
+</style>
+<style>
+/* ── 結構格線與十字標（Varda／Vast） ── */
+.guides{position:fixed;inset:0;pointer-events:none;z-index:40;display:flex;justify-content:center}
+.guides i{width:min(1320px,100% - 2*max(5vw,20px));border-inline:1px solid rgba(255,255,255,.045);background:linear-gradient(90deg,transparent calc(50% - .5px),rgba(255,255,255,.03) 0 calc(50% + .5px),transparent 0)}
+section.pad{position:relative}
+.xh{position:absolute;top:0;width:13px;height:13px;transform:translate(-50%,-50%);pointer-events:none;z-index:2}
+.xh::before,.xh::after{content:"";position:absolute;background:rgba(241,240,236,.55)}
+.xh::before{left:6px;top:0;width:1px;height:13px}.xh::after{top:6px;left:0;height:1px;width:13px}
+.xh.l{left:calc(50% - min(660px,50% - max(5vw,20px)))}.xh.r{left:calc(50% + min(660px,50% - max(5vw,20px)))}
+.mars-s{overflow:clip}
+section.pad{border-top:1px solid var(--line-d)}
+section.pad:nth-of-type(even){background-color:#0d0f12}
+.sbar{position:absolute;top:0;left:calc(50% - min(660px,50% - max(5vw,20px)));right:calc(50% - min(660px,50% - max(5vw,20px)));display:flex;justify-content:space-between;padding-top:14px;font:500 10px/1 var(--mono);letter-spacing:.12em;color:#7a7e85;pointer-events:none;z-index:2}
+.sbar span{padding-inline:14px}
+@media(max-width:560px){.guides i{background:none}}
+</style>
+<div class="guides" aria-hidden="true"><i></i></div>
+<script>(()=>{const N={thesis:'THESIS',route:'TRAJECTORY',start:'GROUND',orbit:'ORBIT',mars:'MARS',mission:'MISSION',vision:'WHY',fleet:'PLATFORM',demo:'MISSION CONTROL',model:'OBJECTIVES',join:'CONTACT'};const secs=[...document.querySelectorAll('section.pad')];const tot=String(secs.length).padStart(2,'0');
+secs.forEach((s,i)=>{s.insertAdjacentHTML('afterbegin',`<i class="xh l" aria-hidden="true"></i><i class="xh r" aria-hidden="true"></i><div class="sbar" aria-hidden="true"><span>${String(i+1).padStart(2,'0')} / ${tot}</span><span>${N[s.id]||''}</span></div>`)})})()</script>
+
+<!-- ───────── 環境動畫（不需互動；系統設定「減少動態」時全部關閉） ───────── -->
+<style>
+/* 首頁：照片極慢漂移（像從太空站窗外看），偶爾一顆衛星劃過 */
+@keyframes drift{from{transform:scale(1.05) translate3d(0,0,0)}to{transform:scale(1.16) translate3d(-3.5%,-2.2%,0)}}
+.hero > img:first-child{animation:drift 32s ease-in-out infinite alternate;will-change:transform}
+.hero .sat{position:absolute;top:16%;left:-6%;width:3px;height:3px;border-radius:50%;background:#fff;
+  box-shadow:0 0 10px 3px rgba(200,225,255,.95),0 0 24px 6px rgba(140,190,255,.35);opacity:0;animation:sat 11s linear infinite 1.5s;pointer-events:none}
+.hero .sat::after{content:"";position:absolute;right:2px;top:1px;width:180px;height:1.5px;
+  background:linear-gradient(90deg,transparent,rgba(200,225,255,.85))}
+.hero .sat.s2{top:34%;left:auto;right:-6%;animation:sat2 15s linear infinite 6s}
+.hero .sat.s2::after{right:auto;left:2px;background:linear-gradient(270deg,transparent,rgba(255,215,190,.7))}
+@keyframes sat{0%{transform:translate(0,0);opacity:0}4%{opacity:1}52%{opacity:1}58%{transform:translate(78vw,-9vh);opacity:0}100%{transform:translate(78vw,-9vh);opacity:0}}
+@keyframes sat2{0%{transform:translate(0,0);opacity:0}4%{opacity:.9}45%{opacity:.9}50%{transform:translate(-70vw,-12vh);opacity:0}100%{transform:translate(-70vw,-12vh);opacity:0}}
+
+/* logo 的紅點：燈塔般的呼吸光圈 */
+.hero .beacon{--W:clamp(240px,38vw,560px);position:absolute;pointer-events:none;
+  left:calc(50% - var(--W) / 2 + var(--W) * .1244);top:calc(clamp(64px,7vw,92px) + var(--W) * .0430);
+  width:calc(var(--W) * .018);height:calc(var(--W) * .018);transform:translate(-50%,-50%);border-radius:50%}
+.hero .beacon::before,.hero .beacon::after{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(255,85,51,.95);box-shadow:0 0 12px rgba(255,85,51,.45);animation:ping 2.6s cubic-bezier(.2,.6,.3,1) infinite}
+.hero .beacon::after{animation-delay:1.3s}
+.hero .beacon{background:radial-gradient(circle,rgba(255,85,51,.55),transparent 70%);animation:glow 2.6s ease-in-out infinite}
+@keyframes ping{0%{transform:scale(1);opacity:1}100%{transform:scale(9);opacity:0}}
+@keyframes glow{50%{box-shadow:0 0 28px 10px rgba(255,85,51,.35)}}
+
+/* 航線：一道光從地面一路走到火星 */
+.track::after{content:"";position:absolute;top:7px;left:0;width:80px;height:5px;border-radius:3px;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(142,197,255,.4) 55%,transparent);
+  filter:blur(.3px);animation:travel 7s cubic-bezier(.45,0,.2,1) infinite}
+@keyframes travel{0%{left:0;opacity:0}8%{opacity:1}88%{opacity:1}100%{left:calc(100% - 80px);opacity:0}}
+
+/* 軌道：掃描線慢慢掃過照片，數字小幅跳動；碎片警示框呼吸 */
+.shot{overflow:hidden}
+.shot .scan{position:absolute;left:0;right:0;top:0;height:28%;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(142,197,255,.07) 80%,rgba(142,197,255,.35) 99%,transparent);
+  animation:scan 6.5s linear infinite}
+@keyframes scan{from{transform:translateY(-100%)}to{transform:translateY(calc(100% / .28 * 1))}}
+.shot .co.warn{animation:warn 2.4s ease-in-out infinite}
+@keyframes warn{50%{border-color:rgba(255,85,51,.9);box-shadow:0 0 18px rgba(255,85,51,.25)}}
+
+/* 火星：一顆中繼衛星繞著星球轉 */
+.planet .relay{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#f1f0ec;
+  box-shadow:0 0 10px 2px rgba(255,220,200,.6);offset-path:ellipse(64% 16% at 50% 50%);offset-rotate:0deg;
+  animation:relay 18s linear infinite;z-index:2}
+@keyframes relay{from{offset-distance:0%}to{offset-distance:100%}}
+.planet{overflow:visible}
+
+@media (prefers-reduced-motion:reduce){
+  .hero > img:first-child,.hero .sat,.hero .beacon,.hero .beacon::before,.hero .beacon::after,.track::after,.shot .scan,.shot .co.warn,.planet .relay{animation:none!important}
+  .hero .sat,.track::after,.shot .scan{display:none}
+}
+</style>
+<script>
+/* 遙測數字小幅跳動（純裝飾，標示為概念示意） */
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const els = document.querySelectorAll('[data-tick]');
+  setInterval(() => els.forEach(el => {
+    const base = +el.dataset.tick, sp = +el.dataset.spread;
+    const v = base + (Math.random() * 2 - 1) * sp;
+    el.textContent = (el.hasAttribute('data-int') ? Math.round(Math.min(v, 100)) : v.toFixed(1)) + el.dataset.unit;
+  }), 1600);
+})();
+</script>
+</body>
+</html>
